@@ -1,0 +1,75 @@
+// Standaardinhoud van het spel. Teksten volgens het ontwerp (§4, §5, §6).
+
+export const ROUNDS = [
+  {
+    title: 'Tot de cadeaus op zijn',
+    rules: [
+      'Trek een jokerkaart',
+      'Pak een cadeau, maar pak het nog niet uit',
+      'Helaas, niks',
+      'Kies een cadeau uit voor iemand anders (nog niet uitpakken)',
+      'Ruil een cadeau met een ander. Heb je niks? Steel er dan een.',
+      'Draai aan de gokkast',
+    ],
+  },
+  {
+    title: 'Tot alle cadeaus uitgepakt zijn',
+    rules: [
+      'Trek een jokerkaart',
+      'Gooi nog een keer',
+      'Pak een van je eigen cadeaus uit',
+      'Iedereen geeft een cadeau door naar rechts',
+      'Wijs iemand aan die een cadeau mag uitpakken',
+      'Draai aan de gokkast',
+    ],
+  },
+  {
+    title: 'Tot de tijd op is of de tafel stopt',
+    rules: [
+      'Trek een jokerkaart',
+      'Alle cadeaus gaan naar links of rechts. Jij bepaalt!',
+      'Steel een cadeau van iemand',
+      'Het spel draait om',
+      'Geef een cadeau aan degene met de minste cadeaus',
+      'Draai aan de gokkast',
+    ],
+  },
+];
+
+export const DEFAULT_ACTIONS = [
+  { face: 'pakt een cadeau voor', sub: 'van de stapel of van iemand anders' },
+  { face: 'ruilt een cadeau met' },
+  { face: 'steelt een cadeau van' },
+  { face: 'geeft een cadeau aan' },
+  { face: 'wisselt van plek met' },
+  { face: 'slaat een beurt over', sub: 'samen met', verb: 'slaat een beurt over samen met' },
+  { face: 'geeft alle cadeaus aan' },
+  { face: 'krijgt alle cadeaus van' },
+];
+
+export const SLOT_JOKER_TEXT = 'Draai aan de gokkast!';
+
+export const DEFAULT_JOKERS = [
+  'Steel een cadeau. Dat cadeau is beschermd tot de volgende joker.',
+  'Je krijgt het cadeau waarvan iedereen samen vindt dat het het best bij je past.',
+  'Je krijgt het grootste cadeau (van de stapel of van iemand anders).',
+  'Je krijgt het kleinste cadeau (van de stapel of van iemand anders).',
+  'Raad wat er in een ingepakt cadeau zit (van de stapel, of van iemand anders als de stapel op is). Klopt het? Dan mag je het houden.',
+  'Niemand mag jouw cadeaus afpakken tot je volgende beurt (geldt niet voor doorgeven naar links of rechts).',
+  'Tornado! Alle cadeaus schuiven drie plekken naar links.',
+  'Ruil twee cadeaus tussen twee andere spelers. Jij bepaalt wie.',
+  SLOT_JOKER_TEXT,
+  "Stem met z'n allen welk cadeau verplaatst wordt, en naar wie.",
+  'Je krijgt een cadeau van degene met de meeste cadeaus.',
+  'Steel een cadeau terug dat eerder van jou is gestolen. Is dat niet gebeurd? Dan gebeurt er niks.',
+  'Geef een cadeau aan iemand die het echt verdiend heeft, en vertel waarom.',
+  'Overtuig de rest dat je een bepaald cadeau echt nodig hebt. Niet overtuigd? Geen cadeau.',
+  'Wissel van plek met iemand naar keuze. De cadeaus blijven liggen.',
+  'Je krijgt van allebei je buren een cadeau!',
+];
+
+export const EXCLAMATIONS = ['Hoera!', 'Jippie!', 'Wow!', 'Leuk!', 'Yes!'];
+
+export const PAWN_COLORS = ['#d23a32', '#2f5fa7', '#e7b94a', '#3a8a5c', '#8b3fa1', '#f08a24', '#1fa3a8', '#e05a9a', '#6b4a2b', '#5b6b7a'];
+
+export const LIMITS = { minPlayers: 3, maxPlayers: 20 };

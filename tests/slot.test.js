@@ -1,0 +1,53 @@
+import { test, assert, assertEqual } from './harness.js';
+import { createSlotMachine } from '../js/ui/slot-machine.js';
+
+const players = () => [
+  { id: 'a', name: 'Oma Ria van der Berg-Jansen', color: '#d23a32', mark: false },
+  { id: 'b', name: 'Lars', color: '#2f5fa7', mark: false },
+  { id: 'c', name: 'Sam', color: '#e7b94a', mark: true },
+];
+function host() {
+  const box = document.getElementById('sandbox');
+  box.innerHTML = '<div style="width:900px;height:800px;position:relative"></div>';
+  return box.firstChild;
+}
+const frame = () => new Promise(r => setTimeout(r, 60)); // rAF loopt niet in een verborgen tab
+
+test('gokkast: lange teksten passen in de vakjes', async () => {
+  const c = host();
+  const m = createSlotMachine(c, { getPlayers: players, getActions: () => [{ face: 'x'.repeat(60) }, { face: 'ruilt een cadeau met' }], durationScale: 0.01 });
+  await frame();
+  const fits = [...c.querySelectorAll('.face .fit')];
+  assert(fits.length > 0, 'geen vakjes');
+  fits.forEach(f => {
+    assert(f.scrollHeight <= f.clientHeight + 1, `te hoog: ${f.textContent}`);
+    assert(f.scrollWidth <= f.clientWidth + 1, `te breed: ${f.textContent}`);
+  });
+  m.destroy();
+});
+
+test('gokkast: twee keer spin() tegelijk geeft één uitslag', async () => {
+  const c = host();
+  const m = createSlotMachine(c, { getPlayers: players, getActions: () => [{ face: 'ruilt een cadeau met' }], durationScale: 0.01 });
+  await frame();
+  const p1 = m.spin();
+  const p2 = m.spin();
+  assertEqual(await p2, null);
+  const r1 = await p1;
+  assert(r1 && r1.wie.id !== r1.met.id, 'geen geldige uitslag');
+  assertEqual(r1.sentence, `${r1.wie.name} ruilt een cadeau met ${r1.met.name}!`);
+  assertEqual(m.isSpinning(), false);
+  m.destroy();
+});
+
+test('gokkast: vakje voor de uitslag staat na stoppen voor het venster', async () => {
+  const c = host();
+  const m = createSlotMachine(c, { getPlayers: players, getActions: () => [{ face: 'steelt een cadeau van' }, { face: 'geeft een cadeau aan' }], durationScale: 0.01 });
+  await frame();
+  for (let k = 0; k < 3; k++) {
+    const r = await m.spin();
+    const front = m._frontTexts();
+    assertEqual(front[0], r.wie.name); assertEqual(front[1], r.actie.face); assertEqual(front[2], r.met.name);
+  }
+  m.destroy();
+});

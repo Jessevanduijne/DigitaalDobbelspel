@@ -1,0 +1,115 @@
+// De zandloper: optionele aftelklok per ronde.
+import { createCountdown, formatTime } from '../core/timer.js';
+import { sfx, unlock } from '../core/sound.js';
+import { celebrate } from './fx.js';
+
+const glassSVG = `
+<svg class="hg-svg" viewBox="0 0 60 90" aria-hidden="true">
+  <defs>
+    <clipPath id="hg-top"><path d="M10 8 H50 C50 30 33 38 31 45 H29 C27 38 10 30 10 8Z"/></clipPath>
+    <clipPath id="hg-bot"><path d="M29 45 H31 C33 52 50 60 50 82 H10 C10 60 27 52 29 45Z"/></clipPath>
+  </defs>
+  <rect x="4" y="2" width="52" height="7" rx="2" fill="#8a5a2b"/><rect x="4" y="81" width="52" height="7" rx="2" fill="#8a5a2b"/>
+  <g clip-path="url(#hg-top)"><rect class="hg-sand-top" x="0" y="8" width="60" height="37" fill="#e7b94a"/></g>
+  <g clip-path="url(#hg-bot)"><rect class="hg-sand-bot" x="0" y="82" width="60" height="0" fill="#e7b94a"/></g>
+  <path d="M10 8 H50 C50 30 33 38 31 45 C33 52 50 60 50 82 H10 C10 60 27 52 29 45 C27 38 10 30 10 8Z" fill="rgba(255,255,255,.18)" stroke="#2b2118" stroke-width="2"/>
+</svg>`;
+
+export function mountHourglass(slotEl, ctx) {
+  const { state } = ctx;
+  let cd = null;
+  let promptOpen = false;
+
+  function total() { return Math.max(1, state.timer.minutes) * 60; }
+
+  // De klok leeft in ctx, zodat hij doorloopt als het spelscherm opnieuw wordt getoond
+  // (bijv. na "Spelers" aanpassen). Elke mount koppelt zijn eigen teken-functies.
+  ctx.hourglassCb = { tick: l => draw(l), done: () => done() };
+  function makeCountdown() {
+    if (!ctx.hourglassCountdown) {
+      ctx.hourglassCountdown = createCountdown({
+        seconds: total(),
+        onTick: l => ctx.hourglassCb?.tick(l),
+        onDone: () => ctx.hourglassCb?.done(),
+      });
+    }
+    cd = ctx.hourglassCountdown;
+  }
+
+  function render() {
+    if (!state.timer.enabled) {
+      slotEl.innerHTML = `<button class="hg-off" data-enable>⏳ Zandloper uit · <u>aanzetten</u></button>`;
+      return;
+    }
+    slotEl.innerHTML = `
+      <div class="hg">
+        <div class="hg-face">${glassSVG}<div class="hg-time" aria-live="off">--:--</div></div>
+        <div class="hg-btns">
+          <button class="btn btn-sm" data-toggle>▶ Start</button>
+          <button class="btn btn-sm btn-ghost on-cream" data-reset aria-label="Zandloper terugzetten">↺</button>
+        </div>
+        <div class="hg-prompt" hidden>
+          <span>Zandloper opnieuw starten?</span>
+          <button class="btn btn-sm" data-yes>Ja</button><button class="btn btn-sm btn-ghost on-cream" data-no>Nee</button>
+        </div>
+      </div>`;
+    if (!cd) makeCountdown();
+    draw(cd.left());
+  }
+
+  function draw(left) {
+    const root = slotEl.querySelector('.hg');
+    if (!root || !cd) return;
+    const ratio = Math.max(0, Math.min(1, left / cd.total()));
+    const top = root.querySelector('.hg-sand-top'), bot = root.querySelector('.hg-sand-bot');
+    const th = 37 * ratio; top.setAttribute('y', String(45 - th)); top.setAttribute('height', String(th));
+    const bh = 37 * (1 - ratio); bot.setAttribute('y', String(82 - bh)); bot.setAttribute('height', String(bh));
+    const time = root.querySelector('.hg-time');
+    time.textContent = cd.finished() ? 'TIJD!' : formatTime(left);
+    root.classList.toggle('warn', left <= 60 && left > 0 && cd.running());
+    root.classList.toggle('done', cd.finished());
+    root.classList.toggle('running', cd.running());
+    const tg = root.querySelector('[data-toggle]');
+    tg.textContent = cd.running() ? '⏸ Pauze' : '▶ Start';
+    tg.disabled = cd.finished();
+  }
+
+  function done() { sfx.chime(); celebrate({ count: 30 }); draw(0); }
+
+  function restart() { cd.reset(total()); cd.start(); draw(cd.left()); }
+
+  slotEl.addEventListener('click', e => {
+    unlock();
+    if (e.target.closest('[data-enable]')) { state.timer.enabled = true; ctx.save(); render(); return; }
+    if (!cd) return;
+    if (e.target.closest('[data-toggle]')) { cd.running() ? cd.pause() : cd.start(); draw(cd.left()); }
+    else if (e.target.closest('[data-reset]')) { cd.reset(total()); draw(cd.left()); }
+    else if (e.target.closest('[data-yes]')) { hidePrompt(); restart(); }
+    else if (e.target.closest('[data-no]')) { hidePrompt(); }
+  });
+
+  function hidePrompt() { promptOpen = false; const p = slotEl.querySelector('.hg-prompt'); if (p) p.hidden = true; }
+
+  render();
+
+  return {
+    setEnabled(on) {
+      state.timer.enabled = !!on;
+      if (!on && cd) { cd.pause(); }
+      render();
+    },
+    setMinutes(n) {
+      state.timer.minutes = n;
+      if (cd && !cd.running()) { cd.reset(total()); }
+      render();
+    },
+    onRoundChange() {
+      if (!state.timer.enabled || !cd) return;
+      if (cd.running() || cd.finished() || cd.left() < cd.total()) {
+        const p = slotEl.querySelector('.hg-prompt');
+        if (p) { p.hidden = false; promptOpen = true; }
+      }
+    },
+    destroy() { if (ctx.hourglassCb?.tick && slotEl) ctx.hourglassCb = null; },
+  };
+}

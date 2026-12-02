@@ -1,0 +1,25 @@
+:root {
+  --cream: #f2e6cf;
+  --cream-l: #fbf4e4;
+  --cream-d: #e9dcc0;
+  --kraft: #d9c9a8;
+  --red: #b8302a;
+  --red-b: #c8352d;
+  --red-d: #8e1f19;
+  --gold: #e7b94a;
+  --gold-d: #9a7420;
+  --ink: #2b2118;
+  --ink-soft: #6a5440;
+  --felt: #1f5a43;
+  --felt-l: #2b7a5b;
+  --felt-d: #0f2d21;
+
+  --f-display: 'Bungee', 'Arial Black', system-ui, sans-serif;
+  --f-serif: 'DM Serif Display', Georgia, serif;
+  --f-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius: 12px;
+  --shadow-lg: 0 20px 44px rgba(0, 0, 0, .42);
+  --shadow-md: 0 10px 24px rgba(0, 0, 0, .3);
+  --focus: 0 0 0 3px var(--gold), 0 0 0 6px rgba(231, 185, 74, .35);
+}

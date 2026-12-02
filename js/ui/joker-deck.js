@@ -1,0 +1,119 @@
+// De stapel jokerkaarten: schudden, één kaart trekken en omdraaien.
+import { createDeck } from '../core/deck.js';
+import { sfx, unlock } from '../core/sound.js';
+import { celebrate } from './fx.js';
+import { openStage } from './stage.js';
+import { fitText } from './slot-machine.js';
+import { dieSvg } from './dice.js';
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const isReduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const backHTML = '<div class="jk-back"><span>JOKER</span></div>';
+
+export function mountJokerDeck(slotEl, ctx, { animScale = 1 } = {}) {
+  const { state } = ctx;
+  let deck = null;
+  let drawing = false;
+  let closeStage = null;
+  let scene = null;
+  const reduced = isReduced();
+  const t = ms => Math.max(1, ms * animScale * (reduced ? 0.3 : 1));
+
+  slotEl.innerHTML = `
+    <button class="jk-mini" data-draw aria-label="Trek een jokerkaart">
+      <span class="jk-mini-card c1"></span><span class="jk-mini-card c2"></span><span class="jk-mini-card c3">${backHTML}</span>
+    </button>
+    <button class="btn btn-gold" data-draw>${dieSvg(1, { label: false, cls: 'die btn-die', pip: '#b8302a' })} Trek een joker</button>`;
+
+  function rebuild() {
+    deck = createDeck({ jokers: state.jokers, players: state.players, named: state.namedJokers });
+  }
+  rebuild();
+
+  function setDisabled(b) { slotEl.querySelectorAll('[data-draw]').forEach(el => { el.disabled = b; }); }
+
+  function ensureScene() {
+    if (scene && document.contains(scene)) return scene;
+    scene = document.createElement('div');
+    scene.className = 'jk-scene';
+    scene.innerHTML = `
+      <div class="jk-table">
+        <div class="jk-pile"><div class="jk-card-back p1">${backHTML}</div><div class="jk-card-back p2">${backHTML}</div><div class="jk-card-back p3">${backHTML}</div></div>
+        <div class="jk-card" aria-live="polite">
+          <div class="jk-face jk-back-face">${backHTML}</div>
+          <div class="jk-face jk-front">
+            <div class="jk-head">${dieSvg(1, { pip: '#b8302a', label: false })}<span>JOKER</span>${dieSvg(1, { pip: '#b8302a', label: false })}</div>
+            <div class="jk-text"></div>
+            <div class="jk-foot">digitaaldobbelspel.nl</div>
+          </div>
+        </div>
+      </div>
+      <div class="jk-actions"></div>`;
+    closeStage = openStage(scene, {
+      label: 'Jokerkaart',
+      canClose: () => !drawing,
+      onClose: () => { scene = null; closeStage = null; },
+    });
+    return scene;
+  }
+
+  async function draw() {
+    if (drawing || ctx.busy) return null;
+    drawing = true;
+    ctx.setBusy?.(true);
+    setDisabled(true);
+    unlock();
+    try {
+      const sc = ensureScene();
+      const card = sc.querySelector('.jk-card');
+      const actions = sc.querySelector('.jk-actions');
+      actions.innerHTML = '';
+      card.classList.remove('flipped', 'out');
+      card.style.setProperty('--flip', t(520) + 'ms');
+      sc.style.setProperty('--shuffle', t(700) + 'ms');
+
+      ctx.clips?.playRandom?.('joker');
+      sc.classList.remove('shuffling'); void sc.offsetWidth; sc.classList.add('shuffling');
+      sfx.shuffle();
+      await sleep(t(720));
+      sc.classList.remove('shuffling');
+
+      const c = deck.draw();
+      const textEl = sc.querySelector('.jk-front .jk-text');
+      textEl.textContent = c.text;
+      card.classList.add('out');
+      await sleep(t(260));
+      card.classList.add('flipped');
+      sfx.flip();
+      fitText(textEl, 34, 16);
+      await sleep(t(540));
+
+      if (animScale >= 1) { celebrate({ count: 40 }); sfx.win(); }
+      renderActions(actions, c);
+      return c;
+    } finally {
+      drawing = false;
+      ctx.setBusy?.(false);
+      setDisabled(false);
+    }
+  }
+
+  function renderActions(actions, c) {
+    const btns = [];
+    if (c.kind === 'named') btns.push('<button class="btn btn-gold" data-again>Ben jij het zelf? Trek opnieuw</button>');
+    if (c.kind === 'slot') btns.push(`<button class="btn" data-toslot>${dieSvg(6, { label: false, cls: 'die btn-die', pip: '#b8302a' })} Naar de gokkast!</button>`);
+    btns.push('<button class="btn btn-ghost" data-done>Klaar</button>');
+    actions.innerHTML = btns.join('');
+    actions.querySelector('[data-again]')?.addEventListener('click', () => draw());
+    actions.querySelector('[data-toslot]')?.addEventListener('click', () => { closeStage?.(); ctx.openSlot?.(); });
+    actions.querySelector('[data-done]').addEventListener('click', () => closeStage?.());
+    (actions.querySelector('[data-again], [data-toslot]') || actions.querySelector('[data-done]')).focus();
+  }
+
+  slotEl.addEventListener('click', e => { if (e.target.closest('[data-draw]')) draw(); });
+  ctx.openJoker = () => draw();
+
+  return { draw, rebuild, setDisabled, isDrawing: () => drawing };
+}
