@@ -1,0 +1,11 @@
+# Oud prototype: bevat een ingebed muzieknummer waar auteursrecht op zit, niet publiceren
+dobbeldrank-slotmachine.html
+
+# Werkbestanden (brainstorm-mockups, voortgangslogboek)
+.superpowers/
+
+# Systeem
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/

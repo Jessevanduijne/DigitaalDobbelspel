@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Tests</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/slot.css">
+<link rel="stylesheet" href="../css/jokers.css">
+<link rel="stylesheet" href="../css/hourglass.css">
+<link rel="stylesheet" href="../css/setup.css">
+<style>
+  body { font-family: system-ui, sans-serif; padding: 24px; }
+  .ok { color: #1a7f37; } .bad { color: #b8302a; }
+  #sandbox { position: absolute; left: -9999px; top: 0; width: 1200px; }
+</style>
+</head>
+<body>
+<div id="out">Bezig…</div>
+<div id="sandbox"></div>
+<script type="module">
+  import { run } from './harness.js';
+  const files = ['./defaults.test.js', './store.test.js', './logic.test.js', './slot.test.js', './joker.test.js', './clips.test.js', './review.test.js'];
+  const results = await Promise.allSettled(files.map(f => import(f)));
+  const loadErrors = results.map((r, i) => r.status === 'rejected' ? `${files[i]}: ${r.reason}` : null).filter(Boolean);
+  if (loadErrors.length) {
+    document.getElementById('out').innerHTML = '<h1 class="bad">MISLUKT (laden)</h1><ul>' + loadErrors.map(e => `<li>${e}</li>`).join('') + '</ul>';
+    document.title = 'MISLUKT';
+  } else {
+    await run();
+  }
+</script>
+</body>
+</html>

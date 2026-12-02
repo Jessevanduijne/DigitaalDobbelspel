@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 360">
+  <defs>
+    <style>
+      .t { font-family: 'Bungee', 'Arial Black', 'Arial', sans-serif; font-size: 74px; fill: #b8302a; letter-spacing: 2px; }
+      .s { font-family: 'Bungee', 'Arial Black', 'Arial', sans-serif; font-size: 74px; fill: #e7b94a; letter-spacing: 2px; }
+    </style>
+  </defs>
+  <rect x="6" y="6" width="508" height="348" rx="10" fill="#f2e6cf"/>
+  <rect x="16" y="16" width="488" height="328" rx="6" fill="none" stroke="#b8302a" stroke-width="5"/>
+  <rect x="26" y="26" width="468" height="308" rx="4" fill="none" stroke="#b8302a" stroke-width="3"/>
+  <g text-anchor="middle">
+    <text class="s" x="265" y="114">DIGITAAL</text><text class="t" x="260" y="110">DIGITAAL</text>
+    <text class="s" x="265" y="198">DOBBEL</text><text class="t" x="260" y="194">DOBBEL</text>
+    <text class="s" x="265" y="282">SPEL</text><text class="t" x="260" y="278">SPEL</text>
+  </g>
+</svg>

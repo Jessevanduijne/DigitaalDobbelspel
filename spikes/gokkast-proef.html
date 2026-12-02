@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proef: blikken gokkast</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #c8352d; --red-d: #8e1f19; --cream: #f2e6cf; --cream-l: #fbf4e4; --ink: #2b2118;
+    --gold: #e7b94a; --felt: #1f5a43; --H: 86px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Nunito', sans-serif; color: var(--ink);
+    background: radial-gradient(circle at 50% 35%, #2b7a5b 0%, #1a4a37 55%, #0f2d21 100%);
+    min-height: 100vh; overflow-x: hidden;
+  }
+  body::before { /* vilt-textuur */
+    content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .18;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  }
+  .page { position: relative; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 40px; gap: 22px; }
+  .tag { font-family: 'Bungee'; font-size: 11px; letter-spacing: 2px; color: var(--cream); opacity: .7; }
+
+  /* ---------- stage (schaalt mee) ---------- */
+  .stage-outer { width: 100%; display: flex; justify-content: center; }
+  .stage { width: 820px; transform-origin: top center; }
+
+  /* ---------- machine ---------- */
+  .machine {
+    position: relative; width: 720px; margin-left: 20px;
+    background: linear-gradient(180deg, #dc463c 0%, var(--red) 40%, #a52720 100%);
+    border-radius: 120px 120px 26px 26px; padding: 26px 30px 26px;
+    box-shadow: 0 30px 60px rgba(0,0,0,.45), inset 0 3px 0 rgba(255,255,255,.35), inset 0 -6px 0 rgba(0,0,0,.18), inset 0 0 0 4px #b22b24;
+  }
+  .machine::before { /* litho-strepen */
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 18px, transparent 18px 36px);
+  }
+  .rivet { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6d8, #b8862a); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+
+  .marquee-wrap { position: relative; margin: 0 40px; }
+  .marquee {
+    position: relative; background: var(--cream-l); border-radius: 80px 80px 14px 14px; padding: 26px 20px 14px; text-align: center;
+    box-shadow: inset 0 0 0 4px var(--gold), inset 0 0 0 7px var(--cream-l), inset 0 0 0 9px var(--red), 0 4px 0 rgba(0,0,0,.18);
+  }
+  .marquee h1 { font-family: 'Bungee'; font-weight: 400; font-size: 46px; line-height: 1; color: var(--red); text-shadow: 3px 3px 0 var(--gold); letter-spacing: 1px; }
+  .marquee p { font-family: 'DM Serif Display'; font-style: italic; font-size: 16px; color: #6a5440; margin-top: 4px; }
+  .bulbs { display: flex; justify-content: space-between; padding: 0 34px; margin: 12px 0 14px; }
+  .bulb { width: 14px; height: 14px; border-radius: 50%; background: #8a6a24; box-shadow: inset 0 -2px 0 rgba(0,0,0,.3); transition: background .08s, box-shadow .08s; }
+  .bulb.on { background: #ffe9a3; box-shadow: 0 0 6px #ffd76a, 0 0 16px #ffc23a, inset 0 -2px 0 rgba(0,0,0,.1); }
+
+  /* ---------- rollen ---------- */
+  .reels { position: relative; display: grid; grid-template-columns: 1fr 1.65fr 1fr; gap: 12px; padding: 14px; background: linear-gradient(180deg, #4d0f0b, #6a1712); border-radius: 18px;
+    box-shadow: inset 0 6px 14px rgba(0,0,0,.6), 0 0 0 5px #d9d5cc, 0 0 0 7px #8b877e, 0 2px 0 8px rgba(0,0,0,.15); }
+  .reel-col { display: flex; flex-direction: column; gap: 6px; }
+  .reel-label { font-family: 'Bungee'; font-size: 11px; letter-spacing: 2px; color: var(--gold); text-align: center; }
+  .win-wrap { position: relative; height: 156px; border-radius: 10px; overflow: hidden; background: #e8dcc2; }
+  .win-wrap::after { /* cilinder-schaduw + glas */
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+    background:
+      linear-gradient(180deg, rgba(42,12,6,.78) 0%, rgba(42,12,6,.25) 24%, transparent 38%, transparent 62%, rgba(42,12,6,.25) 76%, rgba(42,12,6,.78) 100%),
+      linear-gradient(105deg, transparent 30%, rgba(255,255,255,.22) 42%, transparent 52%);
+  }
+  .payline { position: absolute; left: 0; right: 0; top: 50%; height: 0; z-index: 4; pointer-events: none; }
+  .payline::before, .payline::after { content: ''; position: absolute; top: -8px; border: 8px solid transparent; }
+  .payline::before { left: -1px; border-left: 10px solid var(--gold); }
+  .payline::after { right: -1px; border-right: 10px solid var(--gold); }
+  .win { position: absolute; inset: 0; perspective: 1000px; }
+  .drum { position: absolute; left: 0; right: 0; top: 50%; height: var(--H); margin-top: calc(var(--H) / -2); transform-style: preserve-3d; will-change: transform; }
+  .face {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: linear-gradient(180deg, #efe3c8, var(--cream-l) 18%, var(--cream-l) 82%, #efe3c8);
+    border-top: 1px solid #d8c7a4; border-bottom: 1px solid #d8c7a4; padding: 0 10px; text-align: center;
+  }
+  .face .nm { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 23px; line-height: 1.05; }
+  .face .act { font-weight: 900; font-size: 19px; line-height: 1.08; color: var(--red-d); }
+  .face .sub { font-weight: 700; font-size: 12px; color: #8a7350; line-height: 1.1; }
+  .pawn { width: 20px; height: 26px; flex: none; }
+
+  .plate { margin: 18px 40px 0; background: linear-gradient(180deg, #f2c75a, #d9a632); border-radius: 8px; text-align: center; font-family: 'Bungee'; font-size: 13px; letter-spacing: 1px; color: #6d1712; padding: 8px; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 3px 0 rgba(0,0,0,.2); }
+  .tray { margin: 16px auto 0; width: 46%; height: 26px; border-radius: 0 0 14px 14px; background: linear-gradient(180deg, #3d0b08, #6a1712); box-shadow: inset 0 6px 10px rgba(0,0,0,.6); }
+
+  /* ---------- hendel ---------- */
+  .lever { position: absolute; right: -66px; top: 210px; width: 70px; height: 260px; perspective: 520px; touch-action: none; }
+  .lever .mount { position: absolute; left: 0; top: 150px; width: 40px; height: 64px; border-radius: 0 12px 12px 0; background: linear-gradient(90deg, #6d6a64, #e9e6df 45%, #8e8a82); box-shadow: 0 6px 12px rgba(0,0,0,.35); }
+  .lever .hub { position: absolute; left: 22px; top: 162px; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fbfaf6, #8d8981 70%); box-shadow: 0 4px 8px rgba(0,0,0,.35); z-index: 2; }
+  .lever .arm { position: absolute; left: 36px; bottom: 78px; width: 12px; height: 150px; border-radius: 6px; transform-origin: 50% 100%; transform-style: preserve-3d;
+    background: linear-gradient(90deg, #77736b, #fffdf8 45%, #8e8a82); cursor: grab; z-index: 1; }
+  .lever .knob { position: absolute; left: 50%; top: -30px; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; cursor: grab;
+    background: radial-gradient(circle at 34% 30%, #ff9b8f 0%, #e3463b 35%, #a3221b 80%); box-shadow: 0 6px 14px rgba(0,0,0,.4), inset 0 -3px 6px rgba(0,0,0,.25); }
+  .lever:active .arm, .lever:active .knob { cursor: grabbing; }
+
+  /* ---------- uitslag ---------- */
+  .result { min-height: 96px; width: min(720px, 100%); background: var(--cream); border-radius: 12px; padding: 16px 22px; text-align: center;
+    box-shadow: 0 14px 30px rgba(0,0,0,.35), inset 0 0 0 4px var(--cream), inset 0 0 0 6px var(--red); display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .result .big { font-family: 'Nunito'; font-weight: 900; font-size: 28px; line-height: 1.2; }
+  .result .big .who { display: inline-flex; align-items: center; gap: 6px; }
+  .result .big .verb { color: var(--red); }
+  .result .small { font-size: 15px; color: #6a5440; font-weight: 700; }
+  .result.idle .big { font-family: 'DM Serif Display'; font-style: italic; font-weight: 400; color: #6a5440; font-size: 22px; }
+  .result.pop { animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* ---------- spelers (alleen voor de proef) ---------- */
+  .players { width: min(720px, 100%); background: rgba(0,0,0,.22); border-radius: 12px; padding: 14px 16px; color: var(--cream); font-size: 14px; }
+  .players label { font-family: 'Bungee'; font-size: 11px; letter-spacing: 1.5px; color: var(--gold); }
+  .players .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .players input { flex: 1; min-width: 220px; padding: 10px 12px; border-radius: 8px; border: 2px solid rgba(242,230,207,.35); background: rgba(0,0,0,.25); color: var(--cream); font: inherit; font-weight: 700; }
+  .players button, .ctrl button { font-family: 'Bungee'; font-size: 12px; letter-spacing: 1px; padding: 10px 16px; border-radius: 8px; border: 0; background: var(--gold); color: #4a1210; cursor: pointer; box-shadow: 0 3px 0 #9a7420; }
+  .players button:active, .ctrl button:active { transform: translateY(2px); box-shadow: 0 1px 0 #9a7420; }
+  .ctrl { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .ctrl button.ghost { background: transparent; color: var(--cream); box-shadow: inset 0 0 0 2px rgba(242,230,207,.5); }
+  .hint { color: var(--cream); opacity: .65; font-size: 13px; text-align: center; }
+
+  .fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+  .bit { position: absolute; top: -30px; will-change: transform; }
+
+  @media (prefers-reduced-motion: reduce) { .result.pop { animation: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="mb0" x="0" y="-20%" width="100%" height="140%"><feGaussianBlur stdDeviation="0 0"/></filter>
+    <filter id="mb1" x="0" y="-20%" width="100%" height="140%"><feGaussianBlur stdDeviation="0 0"/></filter>
+    <filter id="mb2" x="0" y="-20%" width="100%" height="140%"><feGaussianBlur stdDeviation="0 0"/></filter>
+  </defs>
+</svg>
+
+<div class="page">
+  <div class="tag">PROEFVERSIE · DE BLIKKEN GOKKAST</div>
+
+  <div class="stage-outer"><div class="stage" id="stage">
+    <div class="machine" id="machine">
+      <span class="rivet" style="left:22px;top:118px"></span><span class="rivet" style="right:22px;top:118px"></span>
+      <span class="rivet" style="left:22px;bottom:22px"></span><span class="rivet" style="right:22px;bottom:22px"></span>
+
+      <div class="marquee-wrap">
+        <div class="marquee">
+          <h1>★ SINT SLOT ★</h1>
+          <p>wie · doet wat · met wie</p>
+        </div>
+      </div>
+      <div class="bulbs" id="bulbs"></div>
+
+      <div class="reels">
+        <div class="reel-col"><div class="reel-label">WIE</div><div class="win-wrap" id="ww0"><div class="win"><div class="drum" id="d0"></div></div><div class="payline"></div></div></div>
+        <div class="reel-col"><div class="reel-label">DOET</div><div class="win-wrap" id="ww1"><div class="win"><div class="drum" id="d1"></div></div><div class="payline"></div></div></div>
+        <div class="reel-col"><div class="reel-label">MET</div><div class="win-wrap" id="ww2"><div class="win"><div class="drum" id="d2"></div></div><div class="payline"></div></div></div>
+      </div>
+
+      <div class="plate">TREK AAN DE HENDEL · OF DRUK OP SPATIE</div>
+      <div class="tray"></div>
+
+      <div class="lever" id="lever" aria-label="Trek aan de hendel" role="button" tabindex="0">
+        <div class="mount"></div>
+        <div class="arm" id="arm"><div class="knob" id="knob"></div></div>
+        <div class="hub"></div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="result idle" id="result"><div class="big">Trek aan de hendel… wie is er aan de beurt?</div></div>
+
+  <div class="ctrl">
+    <button id="spinBtn">Draai!</button>
+    <button class="ghost" id="muteBtn">Geluid: aan</button>
+  </div>
+
+  <div class="players">
+    <label>SPELERS (ALLEEN VOOR DEZE PROEF)</label>
+    <div class="row">
+      <input id="namesIn" value="Oma Ria, Opa Kees, Lars, Sam, Noor, Mila">
+      <button id="namesBtn">Gebruik</button>
+    </div>
+  </div>
+  <div class="hint">Sleep de rode knop omlaag, klik erop, of druk op spatie.</div>
+</div>
+<div class="fx" id="fx"></div>
+
+<script>
+(() => {
+  // ---------------- data ----------------
+  const PAWN_COLORS = ['#d23a32', '#2f5fa7', '#e7b94a', '#3a8a5c', '#8b3fa1', '#f08a24', '#1fa3a8', '#e05a9a', '#6b4a2b', '#5b6b7a'];
+  const ACTIONS = [
+    { face: 'pakt een cadeau voor', sub: 'van de stapel of van iemand anders' },
+    { face: 'ruilt een cadeau met' },
+    { face: 'steelt een cadeau van' },
+    { face: 'geeft een cadeau aan' },
+    { face: 'wisselt van plek met' },
+    { face: 'slaat een beurt over', sub: 'samen met', verb: 'slaat een beurt over samen met' },
+    { face: 'geeft álle cadeaus aan', verb: 'geeft alle cadeaus aan' },
+    { face: 'krijgt álle cadeaus van', verb: 'krijgt alle cadeaus van' },
+  ];
+  let players = [];
+
+  const H = 86;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pawnSvg = c => `<svg class="pawn" viewBox="0 0 20 26"><circle cx="10" cy="6" r="5" fill="${c}"/><path d="M5 24c0-6 2-9 5-12 3 3 5 6 5 12z" fill="${c}"/><rect x="2" y="22" width="16" height="4" rx="2" fill="${c}"/><circle cx="8.3" cy="4.6" r="1.4" fill="#fff" opacity=".5"/></svg>`;
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------------- rollen ----------------
+  const reels = [0, 1, 2].map(i => ({ el: document.getElementById('d' + i), wrap: document.getElementById('ww' + i), blur: document.querySelector('#mb' + i + ' feGaussianBlur'), angle: 0 }));
+
+  function buildReel(reel, entries, render) {
+    const reps = Math.max(1, Math.ceil(12 / entries.length));
+    const n = entries.length * reps;
+    const theta = 360 / n;
+    const r = (H / 2) / Math.tan(Math.PI / n);
+    reel.n = n; reel.theta = theta; reel.r = r; reel.len = entries.length; reel.entries = entries;
+    reel.el.innerHTML = '';
+    for (let i = 0; i < n; i++) {
+      const f = document.createElement('div');
+      f.className = 'face';
+      f.style.transform = `rotateX(${i * theta}deg) translateZ(${r}px)`;
+      f.innerHTML = render(entries[i % entries.length]);
+      reel.el.appendChild(f);
+    }
+    reel.angle = 0;
+    setAngle(reel, 0);
+  }
+  const tf = (reel, a) => `translateZ(${-reel.r}px) rotateX(${a}deg)`;
+  function setAngle(reel, a) { reel.el.style.transform = tf(reel, a); }
+  function readAngle(reel) {
+    const m = new DOMMatrix(getComputedStyle(reel.el).transform);
+    return Math.atan2(m.m23, m.m22) * 180 / Math.PI;
+  }
+
+  const renderPlayer = p => `<div class="nm">${pawnSvg(p.color)}<span>${esc(p.name)}</span></div>`;
+  const renderAction = a => `<div class="act">${esc(a.face)}</div>${a.sub ? `<div class="sub">${esc(a.sub)}</div>` : ''}`;
+
+  function setPlayers(names) {
+    players = names.map((n, i) => ({ name: n, color: PAWN_COLORS[i % PAWN_COLORS.length] }));
+    buildReel(reels[0], players, renderPlayer);
+    buildReel(reels[1], ACTIONS, renderAction);
+    buildReel(reels[2], players.slice().reverse(), renderPlayer); // andere volgorde dan WIE
+  }
+
+  // ---------------- geluid ----------------
+  let ctx = null, muted = false, noiseBuf = null;
+  function ac() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function noise(t, dur, freq, q, gain, type = 'bandpass') {
+    const c = ac(), s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random() * 0.3); s.stop(t + dur + 0.02);
+  }
+  function tone(t, freq, dur, gain, type = 'sine', toFreq) {
+    const c = ac(), o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (toFreq) o.frequency.exponentialRampToValueAtTime(toFreq, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  let lastTick = 0;
+  function tick(vol = 1) {
+    if (muted) return;
+    const c = ac(), t = c.currentTime;
+    if (t - lastTick < 0.028) return; lastTick = t;
+    noise(t, 0.03, 2600 + Math.random() * 900, 4, 0.22 * vol);
+    tone(t, 1900 + Math.random() * 300, 0.018, 0.05 * vol, 'square');
+  }
+  function thunk() {
+    if (muted) return;
+    const t = ac().currentTime;
+    tone(t, 150, 0.16, 0.5, 'sine', 55);
+    noise(t, 0.08, 900, 1, 0.35, 'lowpass');
+    noise(t + 0.01, 0.05, 3200, 6, 0.15);
+  }
+  function ratchet() { if (!muted) { const t = ac().currentTime; noise(t, 0.025, 1800, 5, 0.25); tone(t, 900, 0.02, 0.06, 'square'); } }
+  function spring() { if (!muted) { const t = ac().currentTime; tone(t, 420, 0.25, 0.08, 'triangle', 180); noise(t, 0.12, 5000, 2, 0.06); } }
+  function bell(t, f, g = 0.18) {
+    [[1, 1], [2.76, .35], [5.4, .15], [8.9, .06]].forEach(([m, a]) => tone(t, f * m, 1.4 / Math.sqrt(m), g * a));
+  }
+  function winJingle() {
+    if (muted) return;
+    const t = ac().currentTime + 0.05;
+    [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(t + i * 0.11, f, 0.16));
+    bell(t + 0.5, 2093, 0.12); bell(t + 0.5, 1568, 0.1);
+  }
+
+  // ---------------- lampjes ----------------
+  const bulbsEl = document.getElementById('bulbs');
+  const NB = 16;
+  for (let i = 0; i < NB; i++) { const b = document.createElement('div'); b.className = 'bulb'; bulbsEl.appendChild(b); }
+  const bulbs = [...bulbsEl.children];
+  let bulbMode = 'idle', bulbStep = 0, bulbTimer = null;
+  function bulbLoop() {
+    bulbStep++;
+    bulbs.forEach((b, i) => {
+      let on;
+      if (bulbMode === 'idle') on = (i + Math.floor(bulbStep / 3)) % 2 === 0;
+      else if (bulbMode === 'chase') on = ((i - bulbStep) % 4 + 4) % 4 === 0;
+      else if (bulbMode === 'tense') on = ((i + bulbStep) % 2) === 0;
+      else on = bulbStep % 2 === 0; // win: alles knippert
+      b.classList.toggle('on', on);
+    });
+    const speed = { idle: 260, chase: 60, tense: 90, win: 120 }[bulbMode];
+    bulbTimer = setTimeout(bulbLoop, speed);
+  }
+  bulbLoop();
+
+  // ---------------- draaien ----------------
+  let spinning = false;
+  const result = document.getElementById('result');
+  const rand = n => Math.floor(Math.random() * n);
+
+  function spinReel(reel, entryIdx, duration, minTurns, onStop) {
+    return new Promise(resolve => {
+      // kies een vlak dat deze entry toont
+      const faces = [];
+      for (let f = entryIdx; f < reel.n; f += reel.len) faces.push(f);
+      const f = faces[rand(faces.length)];
+      const cur = reel.angle;
+      const k = Math.floor((cur - 360 * minTurns + f * reel.theta) / 360);
+      const target = -f * reel.theta + 360 * k;
+      const over = reduced ? 0 : Math.min(7, reel.theta * 0.28);
+
+      const anim = reel.el.animate([
+        { transform: tf(reel, cur), offset: 0, easing: 'ease-out' },
+        { transform: tf(reel, cur + (reduced ? 0 : 9)), offset: 0.05, easing: 'cubic-bezier(.32,.02,.18,1)' },
+        { transform: tf(reel, target - over), offset: 0.92, easing: 'cubic-bezier(.3,0,.4,1)' },
+        { transform: tf(reel, target), offset: 1 },
+      ], { duration, fill: 'forwards' });
+
+      // tikjes + bewegingsonscherpte gekoppeld aan echte hoek
+      let prevRaw = readAngle(reel), unwrapped = cur, lastFace = Math.floor(cur / reel.theta);
+      reel.wrap.style.filter = reduced ? '' : `url(#${reel.blur.parentNode.id})`;
+      let raf;
+      const loop = () => {
+        const a = readAngle(reel);
+        let d = a - prevRaw;
+        d = ((d + 540) % 360) - 180;
+        unwrapped += d; prevRaw = a;
+        const fIdx = Math.floor(unwrapped / reel.theta);
+        if (fIdx !== lastFace) { tick(Math.min(1, 0.5 + Math.abs(d) / 20)); lastFace = fIdx; }
+        if (!reduced) reel.blur.setAttribute('stdDeviation', `0 ${Math.min(7, Math.abs(d) * 0.35).toFixed(2)}`);
+        raf = requestAnimationFrame(loop);
+      };
+      raf = requestAnimationFrame(loop);
+
+      anim.onfinish = () => {
+        cancelAnimationFrame(raf);
+        reel.angle = target;
+        setAngle(reel, target);
+        anim.cancel();
+        reel.blur.setAttribute('stdDeviation', '0 0');
+        reel.wrap.style.filter = '';
+        thunk();
+        onStop && onStop();
+        resolve();
+      };
+    });
+  }
+
+  async function spin() {
+    if (spinning || players.length < 2) return;
+    spinning = true;
+    ac();
+    result.className = 'result idle';
+    result.innerHTML = '<div class="big">Daar gaat-ie…</div>';
+    bulbMode = 'chase';
+
+    const wie = rand(players.length);
+    const actie = rand(ACTIONS.length);
+    const others = players.map((p, i) => i).filter(i => i !== wie);
+    const metPlayerIdx = others[rand(others.length)];
+    const metEntryIdx = players.length - 1 - metPlayerIdx; // rol 3 is omgekeerd opgebouwd
+
+    const scale = reduced ? 0.35 : 1;
+    const p1 = spinReel(reels[0], wie, 2300 * scale, reduced ? 1 : 4);
+    const p2 = spinReel(reels[1], actie, 3200 * scale, reduced ? 1 : 5);
+    const p3 = spinReel(reels[2], metEntryIdx, 4700 * scale, reduced ? 1 : 7);
+    await p1;
+    await p2;
+    bulbMode = 'tense';
+    await p3;
+
+    bulbMode = 'win';
+    const a = ACTIONS[actie];
+    const verb = a.verb || a.face.replace('á', 'a');
+    const pw = players[wie], pm = players[metPlayerIdx];
+    result.className = 'result';
+    void result.offsetWidth;
+    result.className = 'result pop';
+    result.innerHTML = `<div class="big"><span class="who">${pawnSvg(pw.color)}${esc(pw.name)}</span> <span class="verb">${esc(verb)}</span> <span class="who">${pawnSvg(pm.color)}${esc(pm.name)}</span>!</div>` +
+      (a.sub && !a.verb ? `<div class="small">(${esc(a.sub)})</div>` : '');
+    winJingle();
+    celebrate();
+    setTimeout(() => { bulbMode = 'idle'; }, 2400);
+    spinning = false;
+  }
+
+  // ---------------- confetti & pepernoten ----------------
+  const fx = document.getElementById('fx');
+  function celebrate() {
+    if (reduced) return;
+    const colors = ['#c8352d', '#e7b94a', '#f2e6cf', '#2f5fa7', '#3a8a5c'];
+    for (let i = 0; i < 70; i++) {
+      const b = document.createElement('div');
+      b.className = 'bit';
+      const pepernoot = i % 4 === 0;
+      const s = pepernoot ? 12 + Math.random() * 6 : 7 + Math.random() * 6;
+      Object.assign(b.style, {
+        left: Math.random() * 100 + 'vw', width: s + 'px', height: (pepernoot ? s : s * 0.55) + 'px',
+        borderRadius: pepernoot ? '50%' : '2px',
+        background: pepernoot ? 'radial-gradient(circle at 35% 35%, #d4955a, #7a4720)' : colors[rand(colors.length)],
+        boxShadow: pepernoot ? '0 1px 2px rgba(0,0,0,.35)' : 'none',
+      });
+      fx.appendChild(b);
+      const dx = (Math.random() - 0.5) * 160, rot = (Math.random() - 0.5) * 1080;
+      const dur = 2200 + Math.random() * 1800;
+      b.animate([
+        { transform: 'translate(0,0) rotate(0deg)' },
+        { transform: `translate(${dx}px, ${innerHeight + 60}px) rotate(${rot}deg)` },
+      ], { duration: dur, delay: Math.random() * 400, easing: 'cubic-bezier(.25,.4,.6,1)', fill: 'backwards' }).onfinish = () => b.remove();
+    }
+  }
+
+  // ---------------- hendel ----------------
+  const lever = document.getElementById('lever'), arm = document.getElementById('arm'), knob = document.getElementById('knob');
+  let leverA = 0, dragging = false, startY = 0, moved = false, lastRatchet = 0, springRaf = null;
+  const MAXA = 150, TRIGGER = 105;
+  function setLever(a) {
+    leverA = a;
+    arm.style.transform = `rotateX(${-a}deg)`;
+    knob.style.transform = `rotateX(${a}deg)`;
+    const step = Math.floor(a / 15);
+    if (step !== lastRatchet) { if (step > lastRatchet) ratchet(); lastRatchet = step; }
+  }
+  function springBack() {
+    cancelAnimationFrame(springRaf);
+    let a = leverA, v = 0;
+    spring();
+    const stepF = () => {
+      const k = 0.09, damp = 0.78;
+      v = (v - a * k) * damp; a += v * 1.0 + 0;
+      // eenvoudige veer met overshoot
+      if (Math.abs(a) < 0.3 && Math.abs(v) < 0.3) { setLever(0); return; }
+      arm.style.transform = `rotateX(${-a}deg)`; knob.style.transform = `rotateX(${a}deg)`; leverA = a;
+      springRaf = requestAnimationFrame(stepF);
+    };
+    springRaf = requestAnimationFrame(stepF);
+  }
+  function autoPull() {
+    if (spinning) return;
+    ac();
+    cancelAnimationFrame(springRaf);
+    const t0 = performance.now(), dur = reduced ? 120 : 380;
+    const stepF = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      setLever(MAXA * (1 - Math.pow(1 - p, 2)));
+      if (p < 1) requestAnimationFrame(stepF); else { spin(); setTimeout(springBack, 80); }
+    };
+    requestAnimationFrame(stepF);
+  }
+  lever.addEventListener('pointerdown', e => {
+    if (spinning) return;
+    ac();
+    dragging = true; moved = false; startY = e.clientY;
+    cancelAnimationFrame(springRaf);
+    lever.setPointerCapture(e.pointerId);
+  });
+  lever.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dy = (e.clientY - startY) / stageScale;
+    if (Math.abs(dy) > 4) moved = true;
+    setLever(Math.max(0, Math.min(MAXA, dy * 1.15)));
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (!moved) { autoPull(); return; }
+    if (leverA >= TRIGGER) spin();
+    springBack();
+  };
+  lever.addEventListener('pointerup', end);
+  lever.addEventListener('pointercancel', end);
+
+  document.addEventListener('keydown', e => {
+    if ((e.code === 'Space' || e.code === 'Enter') && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); autoPull(); }
+  });
+  document.getElementById('spinBtn').addEventListener('click', autoPull);
+  const muteBtn = document.getElementById('muteBtn');
+  muteBtn.addEventListener('click', () => { muted = !muted; muteBtn.textContent = 'Geluid: ' + (muted ? 'uit' : 'aan'); });
+  const namesIn = document.getElementById('namesIn');
+  const applyNames = () => {
+    if (spinning) return;
+    const names = namesIn.value.split(',').map(s => s.trim()).filter(Boolean);
+    if (names.length < 2) { namesIn.focus(); return; }
+    setPlayers(names);
+  };
+  document.getElementById('namesBtn').addEventListener('click', applyNames);
+  namesIn.addEventListener('keydown', e => { if (e.key === 'Enter') applyNames(); });
+
+  // ---------------- schalen ----------------
+  const stage = document.getElementById('stage');
+  let stageScale = 1;
+  function fit() {
+    stageScale = Math.min(1, (document.documentElement.clientWidth - 24) / 820);
+    stage.style.transform = `scale(${stageScale})`;
+    stage.parentElement.style.height = (stage.offsetHeight * stageScale) + 'px';
+  }
+  addEventListener('resize', fit);
+
+  setPlayers(namesIn.value.split(',').map(s => s.trim()).filter(Boolean));
+  fit();
+  document.fonts && document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>
