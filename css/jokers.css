@@ -43,3 +43,8 @@
 @media (prefers-reduced-motion: reduce) {
   .jk-scene.shuffling .jk-card-back { animation: none !important; }
 }
+
+/* even laten hangen voor het omdraaien */
+.jk-card.out.tease { animation: jk-tease .35s ease-in-out infinite alternate; }
+@keyframes jk-tease { from { transform: translateY(-4%) scale(1.04) rotate(-1.5deg); } to { transform: translateY(-5%) scale(1.05) rotate(1.5deg); } }
+@media (prefers-reduced-motion: reduce) { .jk-card.out.tease { animation: none; } }

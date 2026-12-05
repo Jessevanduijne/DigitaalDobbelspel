@@ -45,3 +45,21 @@ test('joker: sluiten tijdens het trekken kan, en zet bezig terug', async () => {
   assertEqual(ctx.busy, false);
   assertEqual(deck.isDrawing(), false);
 });
+
+// ---- feedback: sluitknop en spanning ----
+import { openStage } from '../js/ui/stage.js';
+test('overlay: sluitknop is gecentreerd zonder transform (anders verspringt hij bij indrukken)', () => {
+  const close = openStage(document.createElement('div'), {});
+  const btn = document.querySelector('.stage-overlay .stage-close');
+  assertEqual(getComputedStyle(btn).transform, 'none');
+  close(true);
+});
+test('joker: schudden duurt lang genoeg voor spanning (minstens 3 s bij normale snelheid)', async () => {
+  const box = document.getElementById('sandbox'); box.innerHTML = '<div></div>';
+  const deck = mountJokerDeck(box.firstChild, mkCtx(), { animScale: 0.1 });
+  const t0 = performance.now();
+  await deck.draw();
+  const ms = performance.now() - t0;
+  assert(ms >= 300, `te kort: ${Math.round(ms)} ms bij animScale 0.1`);
+  document.querySelectorAll('.stage-overlay').forEach(o => o.remove());
+});
