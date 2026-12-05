@@ -1,4 +1,4 @@
-import { ROUNDS } from '../data/defaults.js';
+import { ROUNDS, LIMITS } from '../data/defaults.js';
 import { unlock } from '../core/sound.js';
 import { dieSvg } from './dice.js';
 import { logoLidHTML, logoMarkHTML } from './logo.js';
@@ -32,7 +32,8 @@ export function mountLanding(root, ctx) {
       <h1 class="tagline">Het dobbelspel vol cadeaus, voor de hele familie</h1>
       <p class="lead">Jullie gooien zelf met een echte dobbelsteen. De digitale spellendoos doet de rest: de spelregels, een gokkast en een stapel jokerkaarten. Kies je thema: Sinterklaas, en straks ook Kerst of gewoon gezellig.</p>
       <div class="cta-row">
-        <button class="btn btn-lg" data-open>Open de doos</button>
+        ${ctx.state.players.length >= LIMITS.minPlayers ? '<button class="btn btn-lg btn-gold" data-continue>▶ Verder spelen</button>' : ''}
+        <button class="btn btn-lg" data-open>${ctx.state.players.length >= LIMITS.minPlayers ? 'Nieuw spel' : 'Open de doos'}</button>
         <a class="btn btn-lg btn-ghost" href="#zo-werkt-het">Hoe werkt het?</a>
       </div>
     </section>
@@ -99,6 +100,7 @@ export function mountLanding(root, ctx) {
     setTimeout(go, 650);
   };
   root.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', open));
+  root.querySelector('[data-continue]')?.addEventListener('click', () => { unlock(); ctx.showScreen('game'); });
 
   // video: knop pas tonen als er echt een video speelt
   const video = root.querySelector('video');

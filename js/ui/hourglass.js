@@ -22,7 +22,7 @@ export function mountHourglass(slotEl, ctx, { onState = () => {} } = {}) {
   let cd = null;
   let promptOpen = false;
 
-  function total() { return Math.max(1, state.timer.minutes) * 60; }
+  function total() { return Math.max(10, (state.timer.minutes || 0) * 60 + (state.timer.seconds || 0)); }
 
   // De klok leeft in ctx, zodat hij doorloopt als het spelscherm opnieuw wordt getoond
   // (bijv. na "Spelers" aanpassen). Elke mount koppelt zijn eigen teken-functies.
@@ -53,6 +53,11 @@ export function mountHourglass(slotEl, ctx, { onState = () => {} } = {}) {
           <button class="btn btn-sm btn-ghost on-cream" data-reset aria-label="Zandloper terugzetten">↺</button>
           <button class="btn btn-sm btn-ghost on-cream" data-hide></button>
         </div>
+        <label class="hg-set">Tijd
+          <input type="number" min="0" max="120" inputmode="numeric" data-set-min aria-label="Minuten" value="${state.timer.minutes || 0}">
+          <span>:</span>
+          <input type="number" min="0" max="59" step="5" inputmode="numeric" data-set-sec aria-label="Seconden" value="${String(state.timer.seconds || 0).padStart(2, '0')}">
+        </label>
         <div class="hg-prompt" hidden>
           <span>Zandloper opnieuw starten?</span>
           <button class="btn btn-sm" data-yes>Ja</button><button class="btn btn-sm btn-ghost on-cream" data-no>Nee</button>
@@ -102,6 +107,19 @@ export function mountHourglass(slotEl, ctx, { onState = () => {} } = {}) {
     else if (e.target.closest('[data-hide]')) { state.timer.hidden = !state.timer.hidden; ctx.save(); draw(cd.left()); }
     else if (e.target.closest('[data-yes]')) { hidePrompt(); restart(); }
     else if (e.target.closest('[data-no]')) { hidePrompt(); }
+  });
+
+  // eigen tijd invoeren (minuten : seconden)
+  slotEl.addEventListener('change', e => {
+    if (!e.target.closest('[data-set-min], [data-set-sec]')) return;
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(v) || 0)));
+    let m = clamp(slotEl.querySelector('[data-set-min]').value, 0, 120);
+    let sec = clamp(slotEl.querySelector('[data-set-sec]').value, 0, 59);
+    if (m * 60 + sec < 10) { m = 0; sec = 10; }
+    state.timer.minutes = m; state.timer.seconds = sec; ctx.save();
+    slotEl.querySelector('[data-set-min]').value = m;
+    slotEl.querySelector('[data-set-sec]').value = String(sec).padStart(2, '0');
+    if (cd) { cd.reset(total()); hidePrompt(); draw(cd.left()); }
   });
 
   function hidePrompt() { promptOpen = false; const p = slotEl.querySelector('.hg-prompt'); if (p) p.hidden = true; }

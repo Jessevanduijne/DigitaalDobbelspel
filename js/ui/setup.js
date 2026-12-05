@@ -4,7 +4,7 @@ import { showBanner as notify } from './banner.js';
 import { validatePlayers, newPlayerId } from '../core/players.js';
 import { unlock, sfx } from '../core/sound.js';
 import { pawnSvg } from './pawn.js';
-import { logoMarkHTML } from './logo.js';
+import { logoHomeButtonHTML } from './logo.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -34,7 +34,7 @@ export function mountSetup(root, ctx) {
   <div class="setup">
     <header class="s-top">
       ${midGame ? '<button class="btn btn-sm btn-ghost" data-back-game>← Terug naar het spel</button>' : '<button class="btn btn-sm btn-ghost" data-back>← Terug</button>'}
-      ${logoMarkHTML()}
+      ${logoHomeButtonHTML()}
       <span class="s-top-spacer"></span>
     </header>
     <div class="s-main">
@@ -143,6 +143,7 @@ export function mountSetup(root, ctx) {
 
   root.querySelector('[data-back]')?.addEventListener('click', () => ctx.showScreen('landing'));
   root.querySelector('[data-back-game]')?.addEventListener('click', () => ctx.showScreen('game'));
+  root.querySelector('[data-home]')?.addEventListener('click', () => ctx.showScreen('landing'));
 
   root.querySelector('[data-start]').onclick = () => {
     unlock();

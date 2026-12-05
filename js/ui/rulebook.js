@@ -6,7 +6,7 @@ import { openStage } from './stage.js';
 import { pawnSvg } from './pawn.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const TABS = [['spelers', 'Spelers'], ['gokkast', 'Sint Slots'], ['jokers', 'Jokers'], ['geluid', 'Geluid'], ['zandloper', 'Zandloper'], ['reset', 'Opnieuw beginnen']];
+const TABS = [['spelers', 'Spelers'], ['gokkast', 'Sint Slots'], ['jokers', 'Jokers'], ['geluid', 'Geluid'], ['zandloper', 'Zandloper'], ['reset', 'Spel']];
 const GROUP_LABEL = { joker: 'Joker', gokkast: 'Gokkast', both: 'Allebei' };
 
 function isIOS() {
@@ -232,7 +232,13 @@ export function openRulebook(ctx, startTab = 'spelers') {
   // ---------- Opnieuw beginnen ----------
   function pageReset() {
     page.innerHTML = `
-      <h3>Opnieuw beginnen</h3>
+      <h3>Spel</h3>
+      <div class="rb-btns rb-game-btns">
+        <button class="btn" data-finish-game>🏁 Spel afronden</button>
+        <button class="btn btn-ghost on-cream" data-go-home>🏠 Naar de homepagina</button>
+      </div>
+      <p class="rb-hint small">Naar de homepagina? Je spel blijft bewaard; met "Verder spelen" ga je verder waar je was.</p>
+      <h3 class="rb-sub-h">Opnieuw beginnen</h3>
       <p class="rb-hint">Alles gaat terug naar het begin, voor een nieuw spel met een nieuw gezelschap:</p>
       <ul class="rb-reset-list">
         <li>👥 De spelers worden verwijderd</li>
@@ -243,6 +249,8 @@ export function openRulebook(ctx, startTab = 'spelers') {
       </ul>
       <p class="rb-hint small">Je geluidsinstelling (aan/uit en volume) blijft bewaard.</p>
       <button class="btn rb-danger" data-reset-all>↺ Alles wissen en opnieuw beginnen</button>`;
+    page.querySelector('[data-finish-game]').onclick = () => { close(true); ctx.finishGame?.(); };
+    page.querySelector('[data-go-home]').onclick = () => { close(true); ctx.showScreen('landing'); };
     page.querySelector('[data-reset-all]').onclick = async () => {
       if (!confirm('Weet je het zeker? Spelers, eigen geluidjes en eigen regels worden gewist.')) return;
       close(true);

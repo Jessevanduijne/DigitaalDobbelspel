@@ -2,7 +2,7 @@ import { ROUNDS, INFO_SLOT } from '../data/defaults.js';
 import { setEnabled, isEnabled, unlock, sfx } from '../core/sound.js';
 import { celebrate } from './fx.js';
 import { dieSvg } from './dice.js';
-import { logoMarkHTML } from './logo.js';
+import { logoHomeButtonHTML } from './logo.js';
 import { openStage } from './stage.js';
 import { createSlotMachine } from './slot-machine.js';
 import { actionsForRound } from '../core/slot-logic.js';
@@ -21,7 +21,7 @@ export function mountGame(root, ctx) {
   root.innerHTML = `
   <div class="game">
     <header class="g-top">
-      ${logoMarkHTML()}
+      ${logoHomeButtonHTML()}
       <div class="g-actions">
         <button class="btn btn-sm btn-ghost" data-rulebook>📖 <span class="lbl">Spelregelboekje</span></button>
         <button class="btn btn-sm btn-ghost" data-players>👥 <span class="lbl">Spelers</span></button>
@@ -114,6 +114,8 @@ export function mountGame(root, ctx) {
     sfx.win(); celebrate({ count: 90 });
   }
 
+  ctx.finishGame = finishGame;
+
   // ---------- Sint Slots ----------
   ctx.openSlot = () => {
     if (ctx.busy || document.querySelector('.stage-overlay.slot-stage')) return;
@@ -147,6 +149,7 @@ export function mountGame(root, ctx) {
   soundBtn.addEventListener('click', () => { unlock(); setEnabled(!isEnabled()); state.sound.effects = isEnabled(); ctx.save(); renderSound(); });
   root.querySelector('[data-players]').addEventListener('click', () => { ctx.setupFrom = 'game'; ctx.showScreen('setup'); });
   root.querySelector('[data-rulebook]').addEventListener('click', () => ctx.openRulebook?.());
+  root.querySelector('[data-home]').addEventListener('click', () => ctx.showScreen('landing')); // spel blijft bewaard
   renderSound();
   renderRules();
 
@@ -187,6 +190,6 @@ export function mountGame(root, ctx) {
     parts.hourglass?.destroy?.();
     document.removeEventListener('pointerdown', onDocDown);
     document.removeEventListener('keydown', onEsc);
-    ctx.openSlot = null; ctx.openJoker = null; ctx.refreshGame = null; ctx.hourglass = null;
+    ctx.openSlot = null; ctx.openJoker = null; ctx.finishGame = null; ctx.refreshGame = null; ctx.hourglass = null;
   };
 }

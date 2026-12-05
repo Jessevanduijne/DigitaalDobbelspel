@@ -15,7 +15,7 @@ export function defaultState() {
     namedJokers: true,
     round: 1,
     sound: { effects: true, volume: 0.8 },
-    timer: { enabled: false, minutes: 20, hidden: false },
+    timer: { enabled: false, minutes: 20, seconds: 0, hidden: false },
     screen: 'landing',
     theme: 'sint',
   };
@@ -94,7 +94,9 @@ function merge(raw) {
   if (isObj(raw.timer)) {
     if (typeof raw.timer.enabled === 'boolean') d.timer.enabled = raw.timer.enabled;
     if (typeof raw.timer.hidden === 'boolean') d.timer.hidden = raw.timer.hidden;
-    if (Number.isInteger(raw.timer.minutes) && raw.timer.minutes >= 1 && raw.timer.minutes <= 120) d.timer.minutes = raw.timer.minutes;
+    if (Number.isInteger(raw.timer.minutes) && raw.timer.minutes >= 0 && raw.timer.minutes <= 120) d.timer.minutes = raw.timer.minutes;
+    if (Number.isInteger(raw.timer.seconds) && raw.timer.seconds >= 0 && raw.timer.seconds <= 59) d.timer.seconds = raw.timer.seconds;
+    if (d.timer.minutes === 0 && d.timer.seconds === 0) d.timer.minutes = 20;
   }
   if (SCREENS.includes(raw.screen)) d.screen = raw.screen;
   if (THEMES.some(t => t.id === raw.theme && t.available)) d.theme = raw.theme;

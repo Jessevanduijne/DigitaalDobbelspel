@@ -12,3 +12,8 @@ export function logoLidHTML({ meta = true, badge = true } = {}) {
 export function logoMarkHTML() {
   return `<span class="logo-mark"><img src="assets/img/favicon.svg" alt="" width="34" height="34"><span class="logo-word">digitaal<b>dobbelspel</b><i>.nl</i></span></span>`;
 }
+
+/** Het logo als knop naar de homepagina. */
+export function logoHomeButtonHTML() {
+  return `<button class="logo-home" data-home aria-label="Naar de homepagina" title="Naar de homepagina">${logoMarkHTML()}</button>`;
+}

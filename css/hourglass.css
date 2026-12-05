@@ -19,3 +19,9 @@
 .hg.hidden-time .hg-time { font-family: var(--f-serif); font-style: italic; font-size: 20px; color: var(--ink-soft); min-width: 6ch; }
 .hg.hidden-time.warn .hg-time { animation: none; }
 .hg-btns { flex-wrap: wrap; justify-content: center; }
+
+/* eigen tijd invoeren */
+.hg-set { display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--ink-soft); }
+.hg-set input { width: 58px; padding: 6px 6px; border-radius: 8px; border: 2px solid #d4c3a2; background: #fff; color: var(--ink); text-align: center; font-weight: 900; font-size: 16px; }
+.hg-set input:focus { border-color: var(--gold); box-shadow: var(--focus); }
+.hg-set span { font-weight: 900; color: var(--ink); }

@@ -80,3 +80,18 @@ test('review 4b: spelers aanpassen midden in het spel houdt de ronde', () => {
   assertEqual(shown, 'game');
   assertEqual(st.round, 3);
 });
+
+// ---- eigen tijd in de zandloper ----
+test('zandloper: zelf een tijd invoeren (minuten en seconden)', async () => {
+  const ctx = { state: { ...defaultState(), timer: { enabled: true, minutes: 20, seconds: 0, hidden: false } }, save() {} };
+  ctx.hourglassCountdown = null;
+  const box = document.getElementById('sandbox'); box.innerHTML = '<div></div>';
+  mountHourglass(box.firstChild, ctx);
+  const mm = box.querySelector('[data-set-min]'), ss = box.querySelector('[data-set-sec]');
+  assert(mm && ss, 'geen invoervelden');
+  mm.value = '7'; ss.value = '30';
+  mm.dispatchEvent(new Event('change', { bubbles: true }));
+  assertEqual(box.querySelector('.hg-time').textContent, '07:30');
+  assertEqual(ctx.state.timer.minutes, 7); assertEqual(ctx.state.timer.seconds, 30);
+  ctx.hourglassCountdown?.pause();
+});

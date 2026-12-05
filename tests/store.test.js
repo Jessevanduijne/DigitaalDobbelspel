@@ -120,3 +120,8 @@ test('store: thema standaard sint, onbekend of nog niet beschikbaar thema wordt 
 test('resetState: thema blijft staan', () => {
   const st = { ...defaultState(), theme: 'sint' }; resetState(st); assertEqual(st.theme, 'sint');
 });
+test('store: zandloper-seconden worden bewaard (0-59), anders 0', () => {
+  assertEqual(loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, timer: { enabled: true, minutes: 7, seconds: 30 } }) })).timer.seconds, 30);
+  assertEqual(loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, timer: { minutes: 7, seconds: 99 } }) })).timer.seconds, 0);
+  assertEqual(defaultState().timer.seconds, 0);
+});
