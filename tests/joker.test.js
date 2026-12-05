@@ -63,3 +63,12 @@ test('joker: schudden duurt lang genoeg voor spanning (minstens 3 s bij normale 
   assert(ms >= 300, `te kort: ${Math.round(ms)} ms bij animScale 0.1`);
   document.querySelectorAll('.stage-overlay').forEach(o => o.remove());
 });
+
+test('overlay: infobordje "Goed om te weten" met punten', () => {
+  const close = openStage(document.createElement('div'), { info: { title: 'Goed om te weten', items: ['Bij wisselen blijven de cadeaus liggen.', 'Tweede punt'] } });
+  const board = document.querySelector('.stage-overlay .info-board');
+  assert(board, 'geen infobordje');
+  assertEqual(board.querySelectorAll('li').length, 2);
+  assert(board.textContent.includes('Bij wisselen blijven de cadeaus liggen.'));
+  close(true);
+});

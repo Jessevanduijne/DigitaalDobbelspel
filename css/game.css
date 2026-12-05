@@ -317,3 +317,24 @@ body.has-stage { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .pic-btn:hover .pic-frame img, .pic-btn:hover .pic-frame::after, .pic-btn:hover .pic-cap .die { animation: none !important; }
 }
+
+/* infobordje 'Goed om te weten' naast Sint Slots en joker */
+.info-board {
+  position: absolute; top: 18px; right: 18px; z-index: 3; width: min(270px, calc(100vw - 36px));
+  background: var(--cream-l); color: var(--ink); border-radius: 12px; padding: 12px 14px 12px;
+  box-shadow: 0 10px 26px rgba(0,0,0,.4), inset 0 0 0 3px var(--gold), inset 0 0 0 5px var(--cream-l), inset 0 0 0 6px rgba(184,48,42,.5);
+  transform: rotate(1.2deg);
+}
+.info-board summary { list-style: none; cursor: pointer; font-family: var(--f-display); font-size: 13px; letter-spacing: 1px; color: var(--red); display: flex; align-items: center; gap: 6px; }
+.info-board summary::-webkit-details-marker { display: none; }
+.info-board summary span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: var(--cream-l); font-family: var(--f-body); font-size: 14px; }
+.info-board ul { list-style: none; margin-top: 8px; display: flex; flex-direction: column; gap: 7px; }
+.info-board li { font-size: 14px; line-height: 1.35; font-weight: 700; padding-left: 16px; position: relative; }
+.info-board li::before { content: '•'; position: absolute; left: 2px; color: var(--gold-d); font-weight: 900; }
+.info-board:not([open]) { width: auto; padding: 8px 12px; }
+@media (min-width: 1560px) and (min-height: 860px) { .info-board { zoom: 1.2; } }
+/* op brede schermen krijgt het bordje een eigen strook rechts, zodat het niets overlapt */
+@media (min-width: 1100px) {
+  .stage-overlay:has(.info-board[open]) .stage-body { padding-right: 300px; }
+  .info-board { top: 50%; transform: translateY(-50%) rotate(1.2deg); right: 22px; }
+}

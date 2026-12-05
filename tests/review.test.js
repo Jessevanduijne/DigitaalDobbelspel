@@ -1,6 +1,6 @@
 // Tests naar aanleiding van de eindreview.
 import { test, assert, assertEqual } from './harness.js';
-import { createSlotMachine } from '../js/ui/slot-machine.js';
+import { createSlotMachine, linesNeeded } from '../js/ui/slot-machine.js';
 import { createClipPlayer } from '../js/core/clips.js';
 import { setEnabled, isEnabled } from '../js/core/sound.js';
 import { mountHourglass } from '../js/ui/hourglass.js';
@@ -26,7 +26,7 @@ test('review 1: lange teksten passen echt (geklemde .txt loopt niet over)', asyn
   await sleep(60);
   const txts = [...c.querySelectorAll('.face .txt')];
   assert(txts.length > 0);
-  txts.forEach(t => assert(t.scrollHeight <= t.clientHeight + 1, `afgekapt: ${t.textContent} (${t.scrollHeight} > ${t.clientHeight})`));
+  txts.forEach(t => assert(linesNeeded(t) <= 2 && t.scrollWidth <= t.clientWidth + 1, `afgekapt: ${t.textContent} (${linesNeeded(t)} regels)`));
   m.destroy();
 });
 

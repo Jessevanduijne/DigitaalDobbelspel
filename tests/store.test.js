@@ -1,6 +1,6 @@
 import { test, assert, assertEqual } from './harness.js';
 import { defaultState, loadState, saveState, STORAGE_KEY } from '../js/core/store.js';
-import { DEFAULT_JOKERS, DEFAULT_ACTIONS } from '../js/data/defaults.js';
+import { DEFAULT_JOKERS, DEFAULT_ACTIONS, LEGACY_DEFAULT_JOKERS_V1 } from '../js/data/defaults.js';
 
 function fake(init = {}) {
   const data = { ...init };
@@ -54,9 +54,10 @@ test('store: ook de tussentijdse naam "Sint Slotmachine!" wordt omgezet', () => 
 });
 
 // de standaardlijst van vóór 5 december (16 jokers, slotmachinekaart nog met de oude naam)
-const OLD_JOKERS = DEFAULT_JOKERS.filter(j => !j.startsWith('Jackpot!')).map(j => j === 'Sint Slots!' ? 'Draai aan de gokkast!' : j);
+const OLD_JOKERS = LEGACY_DEFAULT_JOKERS_V1.map(j => j === 'Sint Slots!' ? 'Draai aan de gokkast!' : j);
 // de oorspronkelijke 8 standaardacties (vóór 5 december: 'alle cadeaus', zonder rondes)
-const OLD_ACTIONS = DEFAULT_ACTIONS.filter(a => a.face !== 'pakt een cadeau uit met').map(({ rounds, ...a }) => ({ ...a, face: a.face.replace('geeft twee cadeaus aan', 'geeft alle cadeaus aan').replace('krijgt twee cadeaus van', 'krijgt alle cadeaus van') }));
+const NIEUWE_ACTIES = ['pakt een cadeau uit met', 'steelt het favoriete cadeau van'];
+const OLD_ACTIONS = DEFAULT_ACTIONS.filter(a => !NIEUWE_ACTIES.includes(a.face)).map(({ rounds, ...a }) => ({ ...a, face: a.face.replace('geeft twee cadeaus aan', 'geeft alle cadeaus aan').replace('krijgt twee cadeaus van', 'krijgt alle cadeaus van') }));
 test('store: nooit aangepaste (oude standaard)jokers worden de nieuwe standaard', () => {
   const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, jokers: OLD_JOKERS }) }));
   assertEqual(st.jokers, DEFAULT_JOKERS);
@@ -94,7 +95,18 @@ test('store: rondes bij acties worden bewaard en opgeschoond', () => {
   assertEqual(st.actions, [{ face: 'x', rounds: [1, 3] }, { face: 'y' }]);
 });
 test('store: standaardacties van vóór de rondes (8 stuks, "twee cadeaus") worden de nieuwe standaard', () => {
-  const v2 = DEFAULT_ACTIONS.filter(a => a.face !== 'pakt een cadeau uit met').map(({ rounds, ...a }) => a);
+  const v2 = DEFAULT_ACTIONS.filter(a => !NIEUWE_ACTIES.includes(a.face)).map(({ rounds, ...a }) => a);
   const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, actions: v2 }) }));
+  assertEqual(st.actions, DEFAULT_ACTIONS);
+});
+
+test('store: standaardjokers van 5 december (17) en standaardacties met rondes (9) worden de nieuwe standaard', () => {
+  const j17 = ['Steel een cadeau. Dat cadeau is beschermd tot de volgende joker.', 'Je krijgt het cadeau waarvan iedereen samen vindt dat het het best bij je past.',
+    'Je krijgt het grootste cadeau (van de stapel of van iemand anders).', 'Je krijgt het kleinste cadeau (van de stapel of van iemand anders).',
+    ...DEFAULT_JOKERS.filter(j => !j.startsWith('Steel het ') && j !== 'Steel een cadeau. Dat cadeau is beschermd tot de volgende joker.' && j !== 'Je krijgt het cadeau waarvan iedereen samen vindt dat het het best bij je past.')];
+  assertEqual(j17.length, 17);
+  const a9 = DEFAULT_ACTIONS.filter(a => a.face !== 'steelt het favoriete cadeau van');
+  const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, jokers: j17, actions: a9 }) }));
+  assertEqual(st.jokers, DEFAULT_JOKERS);
   assertEqual(st.actions, DEFAULT_ACTIONS);
 });

@@ -144,3 +144,14 @@
 .sm-letter { top: -52px; font-size: 96px; }
 .sm-letter::after { height: 20%; bottom: 6px; }
 .sm-letter.l1 { left: 70px; } .sm-letter.l2 { right: 70px; }
+
+/* groter lettertype (5 dec, avond) */
+.sm-drum .face { padding: 4px 6px; }
+.sm-drum .sub { font-size: 14px; }
+.sm-display .big { font-size: 33px; }
+.sm-display.idle .big { font-size: 31px; }
+.sm-display .hint { font-size: 16px; }
+.sm-label { font-size: 13px; }
+/* machine verticaal gecentreerd in het scherm */
+.sm-host { align-items: center; }
+.sm-stage { transform-origin: center center; }

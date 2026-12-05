@@ -1,5 +1,6 @@
 // De stapel jokerkaarten: schudden, één kaart trekken en omdraaien.
 import { createDeck } from '../core/deck.js';
+import { INFO_JOKER } from '../data/defaults.js';
 import { sfx, unlock } from '../core/sound.js';
 import { celebrate } from './fx.js';
 import { openStage } from './stage.js';
@@ -56,6 +57,7 @@ export function mountJokerDeck(slotEl, ctx, { animScale = 1, onOverlay = () => {
       <div class="jk-actions"></div>`;
     closeStage = openStage(scene, {
       label: 'Jokerkaart',
+      info: { title: 'Goed om te weten', items: INFO_JOKER },
       // sluiten mag altijd, ook midden in het trekken; het geluidje fade dan rustig weg
       onClose: () => { scene = null; closeStage = null; ctx.clips?.stop?.(); },
     });

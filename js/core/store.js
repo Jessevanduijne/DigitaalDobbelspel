@@ -1,5 +1,5 @@
 // Laden, aanvullen en bewaren van de spelstate in localStorage.
-import { DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LEGACY_SLOT_JOKER_TEXTS, LEGACY_DEFAULT_JOKERS_V1, LEGACY_DEFAULT_ACTIONS_V1, LEGACY_DEFAULT_ACTIONS_V2 } from '../data/defaults.js';
+import { DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LEGACY_SLOT_JOKER_TEXTS, LEGACY_DEFAULT_JOKERS_V1, LEGACY_DEFAULT_JOKERS_V2, LEGACY_DEFAULT_ACTIONS_V1, LEGACY_DEFAULT_ACTIONS_V2, LEGACY_DEFAULT_ACTIONS_V3 } from '../data/defaults.js';
 
 const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 
@@ -63,14 +63,14 @@ function cleanActions(v) {
     return o;
   });
   const faces = out.map(a => a.face);
-  if (sameSet(faces, LEGACY_DEFAULT_ACTIONS_V1.map(a => a.face)) || sameSet(faces, LEGACY_DEFAULT_ACTIONS_V2.map(a => a.face)))
+  if ([LEGACY_DEFAULT_ACTIONS_V1, LEGACY_DEFAULT_ACTIONS_V2, LEGACY_DEFAULT_ACTIONS_V3].some(v => sameSet(faces, v.map(a => a.face))))
     return DEFAULT_ACTIONS.map(a => ({ ...a, ...(a.rounds ? { rounds: a.rounds.slice() } : {}) })); // nooit aangepast
   return out.length ? out : null;
 }
 function cleanJokers(v) {
   if (!Array.isArray(v)) return null;
   const out = v.filter(isNonEmptyStr).map(j => LEGACY_SLOT_JOKER_TEXTS.includes(j) ? SLOT_JOKER_TEXT : j);
-  if (sameSet(out, LEGACY_DEFAULT_JOKERS_V1)) return DEFAULT_JOKERS.slice(); // nooit aangepast: nieuwe standaard
+  if (sameSet(out, LEGACY_DEFAULT_JOKERS_V1) || sameSet(out, LEGACY_DEFAULT_JOKERS_V2)) return DEFAULT_JOKERS.slice(); // nooit aangepast: nieuwe standaard
   return out.length ? out : null;
 }
 

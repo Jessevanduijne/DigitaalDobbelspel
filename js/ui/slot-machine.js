@@ -47,12 +47,31 @@ const TRAY_HTML = [
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const isReduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Maakt lettergrootte kleiner tot de inhoud past (hoogte en breedte). */
+/** Telt hoeveel regels een (eventueel op N regels begrensde) tekst nodig heeft. */
+export function linesNeeded(el) {
+  const cs = getComputedStyle(el);
+  const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.1;
+  const prev = [el.style.webkitLineClamp, el.style.display];
+  el.style.webkitLineClamp = 'unset'; el.style.display = 'block';
+  const lines = Math.round(el.scrollHeight / lh);
+  el.style.webkitLineClamp = prev[0]; el.style.display = prev[1];
+  return lines;
+}
+
+function overflows(el) {
+  if (el.scrollWidth > el.clientWidth + 1) return true;
+  const cs = getComputedStyle(el);
+  const clamp = parseInt(cs.webkitLineClamp || cs.getPropertyValue('-webkit-line-clamp'), 10) || 0;
+  // begrensde tekst: tel regels (glyphs steken altijd een paar px uit, dat is geen afkappen)
+  if (clamp > 0) return linesNeeded(el) > clamp;
+  return el.scrollHeight > el.clientHeight + Math.max(1, parseFloat(cs.fontSize) * 0.25);
+}
+
+/** Maakt lettergrootte kleiner tot de inhoud past (hoogte, breedte en maximaal aantal regels). */
 export function fitText(el, max, min, measure = [el]) {
   let size = max;
   el.style.fontSize = size + 'px';
-  const over = () => measure.some(m => m && (m.scrollHeight > m.clientHeight + 1 || m.scrollWidth > m.clientWidth + 1));
-  while (size > min && over()) {
+  while (size > min && measure.some(m => m && overflows(m))) {
     size -= 1;
     el.style.fontSize = size + 'px';
   }
@@ -128,7 +147,7 @@ export function createSlotMachine(container, { getPlayers, getActions, onResult 
       const k = i % entries.length;
       // meten op de geklemde .txt én de .fit (een geklemde box meldt zijn volledige hoogte)
       const measure = [fit, ...fit.querySelectorAll('.txt, .sub')];
-      if (sizes[k] === undefined) sizes[k] = fit.dataset.kind === 'name' ? fitText(fit, 30, 12, measure) : fitText(fit, 24, 11, measure);
+      if (sizes[k] === undefined) sizes[k] = fit.dataset.kind === 'name' ? fitText(fit, 36, 12, measure) : fitText(fit, 29, 11, measure);
       else fit.style.fontSize = sizes[k] + 'px';
     }
     reel.angle = 0;

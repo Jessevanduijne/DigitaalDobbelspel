@@ -1,4 +1,4 @@
-import { ROUNDS } from '../data/defaults.js';
+import { ROUNDS, INFO_SLOT } from '../data/defaults.js';
 import { setEnabled, isEnabled, unlock, sfx } from '../core/sound.js';
 import { celebrate } from './fx.js';
 import { dieSvg } from './dice.js';
@@ -124,6 +124,7 @@ export function mountGame(root, ctx) {
     // sluiten mag altijd, ook tijdens het draaien; het geluidje fade dan rustig weg
     const close = openStage(host, {
       label: 'Sint Slots',
+      info: { title: 'Goed om te weten', items: INFO_SLOT },
       onClose: () => { closers.delete(close); machine?.destroy(); ctx.clips?.stop?.(); setBusy(false); },
     });
     closers.add(close);

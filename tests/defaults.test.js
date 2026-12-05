@@ -9,9 +9,9 @@ test('regel 1 is joker en regel 6 gokkast in elke ronde', () => {
   ROUNDS.forEach(r => { assertEqual(r.rules[0], 'Trek een jokerkaart'); assertEqual(r.rules[5], 'Sint Slots'); });
 });
 test('ronde 1 regel 3 zonder drank', () => assertEqual(ROUNDS[0].rules[2], 'Helaas, niks'));
-test('9 acties, 17 jokers, één gokkastjoker', () => {
-  assertEqual(DEFAULT_ACTIONS.length, 9);
-  assertEqual(DEFAULT_JOKERS.length, 17);
+test('10 acties, 20 jokers, één gokkastjoker', () => {
+  assertEqual(DEFAULT_ACTIONS.length, 10);
+  assertEqual(DEFAULT_JOKERS.length, 20);
   assertEqual(DEFAULT_JOKERS.filter(j => j === SLOT_JOKER_TEXT).length, 1);
 });
 test('limieten', () => assertEqual(LIMITS, { minPlayers: 3, maxPlayers: 20 }));
@@ -37,5 +37,17 @@ test('acties per ronde: "pakt een cadeau voor" alleen ronde 1, "pakt een cadeau 
   const uit = DEFAULT_ACTIONS.find(a => a.face === 'pakt een cadeau uit met');
   assertEqual(voor.rounds, [1]);
   assertEqual(uit.rounds, [2]); assertEqual(uit.sub, 'allebei een eigen cadeau');
-  assertEqual(DEFAULT_ACTIONS.filter(a => a.rounds).length, 2);
+  assertEqual(DEFAULT_ACTIONS.filter(a => a.rounds).length, 3);
+});
+
+// ---- steel-jokers en ronde-3-actie ----
+test('jokers: vijf steel-jokers, de oude "je krijgt het grootste/kleinste" zijn vervangen', () => {
+  ['Steel het meest gewilde cadeau. Wijs samen aan welk dat is.', 'Steel het duurste cadeau. Twijfel? De groep beslist.',
+   'Steel het zachtste cadeau. Voelen mag!', 'Steel het kleinste cadeau.', 'Steel het grootste cadeau.']
+    .forEach(t => assert(DEFAULT_JOKERS.includes(t), t));
+  assert(!DEFAULT_JOKERS.some(j => j.startsWith('Je krijgt het grootste') || j.startsWith('Je krijgt het kleinste')));
+});
+test('Sint Slots: "steelt het favoriete cadeau van" alleen in ronde 3', () => {
+  const a = DEFAULT_ACTIONS.find(x => x.face === 'steelt het favoriete cadeau van');
+  assertEqual(a.rounds, [3]); assertEqual(a.sub, 'het cadeau waar die het blijst mee is');
 });

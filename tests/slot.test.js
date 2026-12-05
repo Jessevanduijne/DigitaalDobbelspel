@@ -51,3 +51,15 @@ test('gokkast: vakje voor de uitslag staat na stoppen voor het venster', async (
   }
   m.destroy();
 });
+
+test('gokkast: korte namen en acties worden groot weergegeven (niet tot het minimum verkleind)', async () => {
+  const c = host();
+  const m = createSlotMachine(c, { getPlayers: () => [{ id: 'a', name: 'Sam', color: '#d23a32' }, { id: 'b', name: 'Lars', color: '#2f5fa7' }, { id: 'c', name: 'Oma', color: '#e7b94a' }],
+    getActions: () => [{ face: 'ruilt een cadeau met' }], durationScale: 0.01 });
+  await frame();
+  const name = parseFloat(c.querySelector('[data-reel="0"] .fit').style.fontSize);
+  const act = parseFloat(c.querySelector('[data-reel="1"] .fit').style.fontSize);
+  assert(name >= 28, `naam te klein: ${name}px`);
+  assert(act >= 22, `actie te klein: ${act}px`);
+  m.destroy();
+});
