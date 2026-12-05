@@ -13,7 +13,7 @@
 
 .sm-marquee { position: relative; margin: 0 40px; background: var(--cream-l); border-radius: 80px 80px 14px 14px; padding: 26px 20px 14px; text-align: center;
   box-shadow: inset 0 0 0 4px var(--gold), inset 0 0 0 7px var(--cream-l), inset 0 0 0 9px var(--red), 0 4px 0 rgba(0,0,0,.18); }
-.sm-marquee .sm-title { font-family: var(--f-display); font-weight: 400; font-size: 46px; line-height: 1; color: var(--red); text-shadow: 3px 3px 0 var(--gold); letter-spacing: 1px; }
+.sm-marquee .sm-title { font-family: var(--f-display); font-weight: 400; font-size: 40px; line-height: 1; color: var(--red); text-shadow: 3px 3px 0 var(--gold); letter-spacing: 1px; }
 .sm-marquee .sm-tag { font-family: var(--f-serif); font-style: italic; font-size: 16px; color: #6a5440; margin-top: 4px; }
 .sm-bulbs { display: flex; justify-content: space-between; padding: 0 34px; margin: 12px 0 14px; }
 .sm-bulb { width: 14px; height: 14px; border-radius: 50%; background: #8a6a24; box-shadow: inset 0 -2px 0 rgba(0,0,0,.3); transition: background .08s, box-shadow .08s; }

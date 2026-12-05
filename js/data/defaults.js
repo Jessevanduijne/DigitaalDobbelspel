@@ -9,7 +9,7 @@ export const ROUNDS = [
       'Helaas, niks',
       'Kies een cadeau uit voor iemand anders (nog niet uitpakken)',
       'Ruil een cadeau met een ander. Heb je niks? Steel er dan een.',
-      'Draai aan de gokkast',
+      'Sint Slotmachine',
     ],
   },
   {
@@ -20,7 +20,7 @@ export const ROUNDS = [
       'Pak een van je eigen cadeaus uit',
       'Iedereen geeft een cadeau door naar rechts',
       'Wijs iemand aan die een cadeau mag uitpakken',
-      'Draai aan de gokkast',
+      'Sint Slotmachine',
     ],
   },
   {
@@ -31,7 +31,7 @@ export const ROUNDS = [
       'Steel een cadeau van iemand',
       'Het spel draait om',
       'Geef een cadeau aan degene met de minste cadeaus',
-      'Draai aan de gokkast',
+      'Sint Slotmachine',
     ],
   },
 ];
@@ -47,7 +47,9 @@ export const DEFAULT_ACTIONS = [
   { face: 'krijgt alle cadeaus van' },
 ];
 
-export const SLOT_JOKER_TEXT = 'Draai aan de gokkast!';
+export const SLOT_JOKER_TEXT = 'Sint Slotmachine!';
+// oudere teksten van dezelfde kaart (bewaarde spellen)
+export const LEGACY_SLOT_JOKER_TEXTS = ['Draai aan de gokkast!'];
 
 export const DEFAULT_JOKERS = [
   'Steel een cadeau. Dat cadeau is beschermd tot de volgende joker.',

@@ -14,3 +14,8 @@
 .hg-btns { display: flex; gap: 8px; }
 .hg-prompt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; background: var(--cream-l); border-radius: 10px; padding: 8px 10px; font-weight: 800; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
 @media (prefers-reduced-motion: reduce) { .hg-svg, .hg-time { animation: none !important; } }
+
+.hg.hidden-time .hg-sand-top, .hg.hidden-time .hg-sand-bot { opacity: 0; }
+.hg.hidden-time .hg-time { font-family: var(--f-serif); font-style: italic; font-size: 20px; color: var(--ink-soft); min-width: 6ch; }
+.hg.hidden-time.warn .hg-time { animation: none; }
+.hg-btns { flex-wrap: wrap; justify-content: center; }

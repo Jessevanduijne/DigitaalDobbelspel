@@ -32,3 +32,16 @@ test('joker: kaarttekst staat op de omgedraaide kaart', async () => {
   assertEqual(front.textContent, c.text);
   document.querySelectorAll('.stage-overlay').forEach(o => o.remove());
 });
+
+test('joker: sluiten tijdens het trekken kan, en zet bezig terug', async () => {
+  const box = document.getElementById('sandbox'); box.innerHTML = '<div></div>';
+  const ctx = mkCtx();
+  const deck = mountJokerDeck(box.firstChild, ctx, { animScale: 0.2 });
+  const p = deck.draw();
+  await new Promise(r => setTimeout(r, 20));
+  document.querySelector('.stage-overlay .stage-close').click();
+  assertEqual(document.querySelectorAll('.stage-overlay').length, 0, 'overlay niet gesloten');
+  assertEqual(await p, null);
+  assertEqual(ctx.busy, false);
+  assertEqual(deck.isDrawing(), false);
+});

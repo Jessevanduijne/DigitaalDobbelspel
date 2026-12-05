@@ -2,33 +2,19 @@ import { ROUNDS } from '../data/defaults.js';
 import { setEnabled, isEnabled, unlock } from '../core/sound.js';
 import { dieSvg } from './dice.js';
 import { logoMarkHTML } from './logo.js';
-import { pawnSvg } from './pawn.js';
 import { openStage } from './stage.js';
 import { createSlotMachine } from './slot-machine.js';
 import { mountJokerDeck } from './joker-deck.js';
 import { mountHourglass } from './hourglass.js';
+import { showBanner } from './banner.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-function miniSlotHTML(players) {
-  const a = players[0] || { name: '?', color: '#999' }, b = players[1] || players[0] || { name: '?', color: '#999' };
-  return `<div class="mini-slot" aria-hidden="true">
-    <div class="ms-marquee">★ SINT SLOT ★</div>
-    <div class="ms-bulbs">${'<i></i>'.repeat(9)}</div>
-    <div class="ms-windows">
-      <div class="ms-win">${pawnSvg(a.color, a.mark)}<span>${esc(a.name)}</span></div>
-      <div class="ms-win act">steelt een cadeau van</div>
-      <div class="ms-win">${pawnSvg(b.color, b.mark)}<span>${esc(b.name)}</span></div>
-    </div>
-    <div class="ms-plate">TREK AAN DE HENDEL</div>
-    <div class="ms-crank"><span class="rod"></span><span class="ball"></span></div>
-  </div>`;
-}
 
 export function mountGame(root, ctx) {
   const { state } = ctx;
   ctx.busy = false;
   const parts = { deck: null, hourglass: null };
+  const closers = new Set(); // open overlays, zodat we ze netjes kunnen sluiten
 
   root.innerHTML = `
   <div class="game">
@@ -37,6 +23,7 @@ export function mountGame(root, ctx) {
       <div class="g-actions">
         <button class="btn btn-sm btn-ghost" data-rulebook>📖 <span class="lbl">Spelregelboekje</span></button>
         <button class="btn btn-sm btn-ghost" data-players>👥 <span class="lbl">Spelers</span></button>
+        <button class="btn btn-sm btn-ghost" data-reset>↺ <span class="lbl">Opnieuw beginnen</span></button>
         <button class="icon-btn" data-sound aria-pressed="true" title="Geluid aan/uit"></button>
       </div>
     </header>
@@ -45,14 +32,20 @@ export function mountGame(root, ctx) {
         <div class="g-label">SPELREGELKAART</div>
         <div class="g-rulecard" data-rulecard></div>
       </section>
-      <section class="g-comp g-slot" aria-label="De gokkast">
-        <div class="g-label">DE GOKKAST</div>
-        <button class="g-slot-btn" data-open-slot aria-label="Open de gokkast">${miniSlotHTML(state.players)}</button>
-        <button class="btn" data-open-slot>${dieSvg(6, { label: false, cls: "die btn-die", pip: "#b8302a" })} Draai aan de gokkast</button>
+      <section class="g-comp g-play" aria-label="Joker en Sint Slotmachine">
+        <div class="g-label">GOOI JE EEN 1 OF EEN 6?</div>
+        <div class="g-play-btns">
+          <div class="g-joker" data-deck></div>
+          <button class="play-btn slot" data-open-slot>
+            <span class="pb-bulbs" aria-hidden="true">${'<i></i>'.repeat(12)}</span>
+            <span class="pb-die">${dieSvg(6, { label: false, pip: '#b8302a' })}</span>
+            <span class="pb-title">SINT SLOTMACHINE</span>
+            <span class="pb-sub">Trek aan de hendel!</span>
+            <span class="pb-lever" aria-hidden="true"><i></i></span>
+          </button>
+        </div>
       </section>
-      <section class="g-comp g-side">
-        <div class="g-label">JOKERKAARTEN</div>
-        <div class="g-deck" data-deck></div>
+      <section class="g-comp g-side" aria-label="Zandloper">
         <div class="g-label">ZANDLOPER</div>
         <div class="g-hourglass" data-hourglass></div>
       </section>
@@ -82,7 +75,7 @@ export function mountGame(root, ctx) {
 
   function setBusy(b) {
     ctx.busy = b;
-    root.querySelectorAll('.g-tab, [data-special], [data-open-slot]').forEach(el => { el.disabled = b; });
+    root.querySelectorAll('.g-tab, [data-special], [data-open-slot], [data-reset]').forEach(el => { el.disabled = b; });
     parts.deck?.setDisabled?.(b);
   }
   ctx.setBusy = setBusy;
@@ -101,18 +94,19 @@ export function mountGame(root, ctx) {
     if (sp && !ctx.busy) sp.dataset.special === 'slot' ? ctx.openSlot() : ctx.openJoker?.();
   });
 
-  // ---------- gokkast ----------
+  // ---------- Sint Slotmachine ----------
   ctx.openSlot = () => {
     if (ctx.busy || document.querySelector('.stage-overlay.slot-stage')) return;
     unlock();
     const host = document.createElement('div');
     host.className = 'stage-slot-host';
     let machine = null;
+    // sluiten mag altijd, ook tijdens het draaien; het geluidje fade dan rustig weg
     const close = openStage(host, {
-      label: 'De gokkast',
-      canClose: () => !machine?.isSpinning(),
-      onClose: () => { machine?.destroy(); setBusy(false); },
+      label: 'Sint Slotmachine',
+      onClose: () => { closers.delete(close); machine?.destroy(); ctx.clips?.stop?.(); setBusy(false); },
     });
+    closers.add(close);
     host.closest('.stage-overlay').classList.add('slot-stage');
     machine = createSlotMachine(host, {
       getPlayers: () => state.players,
@@ -132,25 +126,42 @@ export function mountGame(root, ctx) {
   soundBtn.addEventListener('click', () => { unlock(); setEnabled(!isEnabled()); state.sound.effects = isEnabled(); ctx.save(); renderSound(); });
   root.querySelector('[data-players]').addEventListener('click', () => { ctx.setupFrom = 'game'; ctx.showScreen('setup'); });
   root.querySelector('[data-rulebook]').addEventListener('click', () => ctx.openRulebook?.());
+  root.querySelector('[data-reset]').addEventListener('click', () => {
+    if (ctx.busy) return;
+    if (!confirm('Opnieuw beginnen? Jullie gaan terug naar ronde 1 met dezelfde spelers. De jokerstapel wordt geschud en de zandloper gaat terug.')) return;
+    ctx.resetGame();
+  });
+
+  ctx.resetGame = () => {
+    closers.forEach(c => c(true));
+    ctx.clips?.stop?.();
+    state.round = 1;
+    ctx.save();
+    parts.deck?.rebuild?.();
+    parts.hourglass?.reset?.();
+    renderRules();
+    showBanner('↺ Nieuw spel: ronde 1');
+  };
 
   renderSound();
   renderRules();
 
-  parts.deck = mountJokerDeck(root.querySelector('[data-deck]'), ctx);
+  parts.deck = mountJokerDeck(root.querySelector('[data-deck]'), ctx, { onOverlay: c => closers.add(c) });
   parts.hourglass = mountHourglass(root.querySelector('[data-hourglass]'), ctx);
   ctx.hourglass = parts.hourglass;
 
   ctx.refreshGame = () => {
-    root.querySelector('.g-slot-btn').innerHTML = miniSlotHTML(state.players);
     parts.deck?.rebuild?.();
     renderSound();
     renderRules();
   };
 
   return () => {
+    // overlays echt sluiten (niet alleen weghalen), zodat timers en toetsen stoppen
+    [...closers].forEach(c => c(true));
     document.querySelectorAll('.stage-overlay').forEach(o => o.remove());
     document.body.classList.remove('has-stage');
     parts.hourglass?.destroy?.();
-    ctx.openSlot = null; ctx.openJoker = null; ctx.refreshGame = null; ctx.hourglass = null;
+    ctx.openSlot = null; ctx.openJoker = null; ctx.refreshGame = null; ctx.hourglass = null; ctx.resetGame = null;
   };
 }

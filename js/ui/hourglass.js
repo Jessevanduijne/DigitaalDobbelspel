@@ -2,6 +2,7 @@
 import { createCountdown, formatTime } from '../core/timer.js';
 import { sfx, unlock } from '../core/sound.js';
 import { celebrate } from './fx.js';
+import { showBanner } from './banner.js';
 
 const glassSVG = `
 <svg class="hg-svg" viewBox="0 0 60 90" aria-hidden="true">
@@ -24,13 +25,14 @@ export function mountHourglass(slotEl, ctx) {
 
   // De klok leeft in ctx, zodat hij doorloopt als het spelscherm opnieuw wordt getoond
   // (bijv. na "Spelers" aanpassen). Elke mount koppelt zijn eigen teken-functies.
-  ctx.hourglassCb = { tick: l => draw(l), done: () => done() };
+  ctx.hourglassCb = { tick: l => draw(l), done: () => done(), warn: () => warn() };
   function makeCountdown() {
     if (!ctx.hourglassCountdown) {
       ctx.hourglassCountdown = createCountdown({
         seconds: total(),
         onTick: l => ctx.hourglassCb?.tick(l),
         onDone: () => ctx.hourglassCb?.done(),
+        onWarn: () => ctx.hourglassCb?.warn(),
       });
     }
     cd = ctx.hourglassCountdown;
@@ -47,6 +49,7 @@ export function mountHourglass(slotEl, ctx) {
         <div class="hg-btns">
           <button class="btn btn-sm" data-toggle>▶ Start</button>
           <button class="btn btn-sm btn-ghost on-cream" data-reset aria-label="Zandloper terugzetten">↺</button>
+          <button class="btn btn-sm btn-ghost on-cream" data-hide></button>
         </div>
         <div class="hg-prompt" hidden>
           <span>Zandloper opnieuw starten?</span>
@@ -65,7 +68,12 @@ export function mountHourglass(slotEl, ctx) {
     const th = 37 * ratio; top.setAttribute('y', String(45 - th)); top.setAttribute('height', String(th));
     const bh = 37 * (1 - ratio); bot.setAttribute('y', String(82 - bh)); bot.setAttribute('height', String(bh));
     const time = root.querySelector('.hg-time');
-    time.textContent = cd.finished() ? 'TIJD!' : formatTime(left);
+    const hidden = !!state.timer.hidden;
+    root.classList.toggle('hidden-time', hidden);
+    time.textContent = cd.finished() ? 'TIJD!' : hidden ? (cd.running() ? 'loopt…' : 'verborgen') : formatTime(left);
+    const hb = root.querySelector('[data-hide]');
+    hb.textContent = hidden ? '👁 Tonen' : '🙈 Verbergen';
+    hb.setAttribute('aria-label', hidden ? 'Resterende tijd tonen' : 'Resterende tijd verbergen');
     root.classList.toggle('warn', left <= 60 && left > 0 && cd.running());
     root.classList.toggle('done', cd.finished());
     root.classList.toggle('running', cd.running());
@@ -74,7 +82,8 @@ export function mountHourglass(slotEl, ctx) {
     tg.disabled = cd.finished();
   }
 
-  function done() { sfx.chime(); celebrate({ count: 30 }); draw(0); }
+  function done() { sfx.chime(); celebrate({ count: 30 }); showBanner('⏳ De tijd is om!', { tone: 'warn', ms: 6000 }); draw(0); }
+  function warn() { sfx.warn(); showBanner('⏳ Nog 1 minuut!', { tone: 'warn' }); }
 
   function restart() { cd.reset(total()); cd.start(); draw(cd.left()); }
 
@@ -84,6 +93,7 @@ export function mountHourglass(slotEl, ctx) {
     if (!cd) return;
     if (e.target.closest('[data-toggle]')) { cd.running() ? cd.pause() : cd.start(); draw(cd.left()); }
     else if (e.target.closest('[data-reset]')) { cd.reset(total()); draw(cd.left()); }
+    else if (e.target.closest('[data-hide]')) { state.timer.hidden = !state.timer.hidden; ctx.save(); draw(cd.left()); }
     else if (e.target.closest('[data-yes]')) { hidePrompt(); restart(); }
     else if (e.target.closest('[data-no]')) { hidePrompt(); }
   });
@@ -110,6 +120,7 @@ export function mountHourglass(slotEl, ctx) {
         if (p) { p.hidden = false; promptOpen = true; }
       }
     },
+    reset() { if (!cd) return; cd.reset(total()); hidePrompt(); draw(cd.left()); },
     destroy() { if (ctx.hourglassCb?.tick && slotEl) ctx.hourglassCb = null; },
   };
 }

@@ -83,3 +83,71 @@ body.has-stage { overflow: hidden; }
 @media (min-width: 2200px) and (min-height: 1200px) {
   .game { zoom: 1.75; min-height: calc(100vh / 1.75); }
 }
+
+/* ---------- speelknoppen: Joker en Sint Slotmachine ---------- */
+.g-play { justify-content: flex-start; }
+.g-play-btns { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); align-content: center; padding: 6px 4px 10px; }
+.play-btn {
+  position: relative; border: 0; border-radius: 18px; min-height: clamp(200px, 26vh, 280px);
+  padding: 26px 16px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  color: var(--cream-l); text-align: center; cursor: pointer;
+  transition: transform .1s ease, box-shadow .1s ease, filter .15s;
+}
+.play-btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-2px); }
+.play-btn:active:not(:disabled) { transform: translateY(6px); }
+.play-btn:disabled { opacity: .55; cursor: not-allowed; }
+.play-btn:focus-visible { box-shadow: var(--focus); }
+.pb-die .die { width: clamp(46px, 4.4vw, 62px); height: clamp(46px, 4.4vw, 62px); filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+.pb-title { font-family: var(--f-display); font-size: clamp(18px, 1.9vw, 26px); line-height: 1.05; color: var(--gold); text-shadow: 2px 2px 0 rgba(0,0,0,.35); letter-spacing: .5px; }
+.pb-sub { font-weight: 800; font-size: clamp(13px, 1.1vw, 16px); opacity: .92; }
+
+.play-btn.joker {
+  background: repeating-linear-gradient(45deg, rgba(231,185,74,.16) 0 9px, transparent 9px 18px), linear-gradient(180deg, #c93a31, #8e1f19);
+  box-shadow: inset 0 0 0 6px var(--cream), inset 0 0 0 9px var(--gold), 0 8px 0 #5e140f, 0 16px 28px rgba(0,0,0,.35);
+}
+.play-btn.joker:active:not(:disabled) { box-shadow: inset 0 0 0 6px var(--cream), inset 0 0 0 9px var(--gold), 0 2px 0 #5e140f, 0 6px 12px rgba(0,0,0,.3); }
+.pb-cards { position: relative; width: 70px; height: 50px; margin-bottom: 2px; }
+.pb-cards i { position: absolute; left: 50%; top: 0; width: 34px; height: 48px; margin-left: -17px; border-radius: 5px; background: var(--red); border: 3px solid var(--cream); box-shadow: 0 2px 4px rgba(0,0,0,.35); }
+.pb-cards i:nth-child(1) { transform: rotate(-16deg) translateX(-12px); }
+.pb-cards i:nth-child(2) { transform: rotate(14deg) translateX(12px); }
+.pb-cards i:nth-child(3) { border: 0; background: none; }
+.pb-cards .jk-back { border-width: 3px; border-radius: 5px; }
+.pb-cards .jk-back span { display: none; }
+.joker .pb-die { display: none; }
+
+.play-btn.slot {
+  background: linear-gradient(180deg, #dc463c 0%, var(--red-b) 45%, #a52720 100%);
+  border-radius: 60px 60px 18px 18px;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 0 0 4px #b22b24, 0 8px 0 #5e140f, 0 16px 28px rgba(0,0,0,.35);
+  margin-right: 18px;
+}
+.play-btn.slot:active:not(:disabled) { box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 0 0 4px #b22b24, 0 2px 0 #5e140f, 0 6px 12px rgba(0,0,0,.3); }
+.pb-bulbs { position: absolute; left: 22px; right: 22px; top: 14px; display: flex; justify-content: space-between; }
+.pb-bulbs i { width: 9px; height: 9px; border-radius: 50%; background: #ffe9a3; box-shadow: 0 0 6px #ffd76a; animation: ms-blink 1.2s infinite; }
+.pb-bulbs i:nth-child(odd) { animation-delay: .6s; }
+.slot .pb-title { background: var(--cream-l); color: var(--red); text-shadow: 2px 2px 0 var(--gold); padding: 8px 12px; border-radius: 10px; box-shadow: inset 0 0 0 3px var(--gold); }
+.pb-lever { position: absolute; right: -20px; top: 34%; width: 14px; height: 90px; }
+.pb-lever::before { content: ''; position: absolute; left: 3px; top: 16px; width: 8px; height: 72px; border-radius: 4px; background: linear-gradient(90deg, #77736b, #fffdf8 45%, #8e8a82); }
+.pb-lever i { position: absolute; left: -7px; top: 0; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #ff9b8f, #e3463b 35%, #a3221b 80%); box-shadow: 0 3px 6px rgba(0,0,0,.4); }
+.play-btn.slot:hover:not(:disabled) .pb-lever { transform: rotate(8deg); transform-origin: 50% 100%; }
+
+@media (max-width: 1100px) {
+  .g-play { grid-column: 1 / -1; order: -1; }
+}
+@media (max-width: 520px) {
+  .g-play-btns { grid-template-columns: 1fr; }
+  .play-btn { min-height: 150px; }
+}
+
+/* ---------- grote melding ---------- */
+.banner {
+  position: fixed; top: 16px; left: 50%; z-index: 400; transform: translate(-50%, -140%);
+  background: var(--ink); color: var(--cream-l); font-family: var(--f-display); font-size: clamp(20px, 3vw, 34px); letter-spacing: 1px;
+  padding: 16px 28px; border-radius: 14px; box-shadow: 0 14px 34px rgba(0,0,0,.45), inset 0 0 0 3px var(--gold);
+  transition: transform .35s cubic-bezier(.2,1.4,.4,1); max-width: calc(100vw - 32px); text-align: center;
+}
+.banner.in { transform: translate(-50%, 0); }
+.banner-warn { background: var(--red); }
+.g-joker { display: flex; }
+.g-joker .play-btn { flex: 1; }
+.slot .pb-title { font-size: clamp(14px, 1.45vw, 21px); max-width: 100%; overflow-wrap: anywhere; }

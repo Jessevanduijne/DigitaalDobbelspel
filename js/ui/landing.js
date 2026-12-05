@@ -29,7 +29,7 @@ export function mountLanding(root, ctx) {
       <span class="deco" style="left:6%;top:18%;width:48px;height:48px;transform:rotate(-14deg)">${dieSvg(1, { pip: '#b8302a', label: false })}</span>
       <div class="box-wrap">${logoLidHTML()}</div>
       <h1 class="tagline">Het Sinterklaas-dobbelspel voor de hele familie</h1>
-      <p class="lead">Jullie gooien zelf met een echte dobbelsteen. De digitale spellendoos doet de rest: de spelregels, een blikken gokkast en een stapel jokerkaarten.</p>
+      <p class="lead">Jullie gooien zelf met een echte dobbelsteen. De digitale spellendoos doet de rest: de spelregels, de Sint Slotmachine en een stapel jokerkaarten.</p>
       <div class="cta-row">
         <button class="btn btn-lg" data-open>Open de doos</button>
         <a class="btn btn-lg btn-ghost" href="#zo-werkt-het">Hoe werkt het?</a>
@@ -58,7 +58,7 @@ export function mountLanding(root, ctx) {
           <h3>OPEN DE DOOS</h3><p>Zet het scherm midden op tafel en geef iedere speler een pion met een naam.</p></div>
         <div class="step-card card-panel"><span class="num">3</span>
           <div class="ill">${dieSvg(1, { pip: '#b8302a', label: false })}${dieSvg(6, { pip: '#b8302a', label: false })}</div>
-          <h3>GOOI OM DE BEURT</h3><p>De spelregelkaart zegt wat je doet. Gooi je een 1? Trek een joker. Een 6? Trek aan de gokkast!</p></div>
+          <h3>GOOI OM DE BEURT</h3><p>De spelregelkaart zegt wat je doet. Gooi je een 1? Trek een joker. Een 6? Trek aan de hendel van de Sint Slotmachine!</p></div>
       </div>
     </section>
 

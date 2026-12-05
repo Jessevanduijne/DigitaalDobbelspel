@@ -5,6 +5,7 @@ import { createClipPlayer } from '../js/core/clips.js';
 import { setEnabled, isEnabled } from '../js/core/sound.js';
 import { mountHourglass } from '../js/ui/hourglass.js';
 import { mountSetup } from '../js/ui/setup.js';
+import { fakeAudioCtx } from './clips.test.js';
 import { defaultState } from '../js/core/store.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -30,17 +31,17 @@ test('review 1: lange teksten passen echt (geklemde .txt loopt niet over)', asyn
 });
 
 test('review 2: geluid uitzetten stopt een spelend fragment', async () => {
-  let paused = 0;
-  const FakeAudio = function () { this.play = () => Promise.resolve(); this.pause = () => { paused++; }; this.addEventListener = () => {}; };
-  const fakeStore = { available: true, list: async () => [{ id: 1, name: 'a', group: 'both' }], get: async () => new Blob(['a']) };
-  const player = createClipPlayer(fakeStore, { AudioCtor: FakeAudio });
+  const ac = fakeAudioCtx(18);
+  const store = { available: true, list: async () => [{ id: 1, name: 'a', group: 'both' }], get: async () => new Blob(['a']) };
+  const player = createClipPlayer(store, { getAudioContext: () => ac });
   await player.refresh();
   setEnabled(true);
   await player.playRandom('joker');
+  ac.calls.length = 0;
   setEnabled(false);
-  const p = paused;
+  const stopped = ac.calls.some(c => c[0] === 'gain:ramp' && c[1] < 0.01);
   setEnabled(true);
-  assert(p >= 1, 'fragment niet gestopt');
+  assert(stopped, 'fragment niet gestopt');
   assert(isEnabled());
 });
 

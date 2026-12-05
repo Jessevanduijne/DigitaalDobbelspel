@@ -1,5 +1,5 @@
 // Eigen geluidsfragmenten: groeperen, bewaren in IndexedDB en willekeurig afspelen.
-import { isEnabled, duck, getVolume, onEnabledChange } from './sound.js';
+import { isEnabled, duck, getVolume, onEnabledChange, getContext } from './sound.js';
 
 export const AUDIO_EXT = ['mp3', 'wav', 'm4a', 'aac', 'ogg'];
 const GROUPS = ['joker', 'gokkast'];
@@ -79,39 +79,68 @@ export function createClipStore(dbName = 'dds_clips') {
 }
 
 // ---------- afspelen ----------
-export function createClipPlayer(store, { rng = Math.random, AudioCtor = typeof Audio !== 'undefined' ? Audio : null } = {}) {
+// Via Web Audio (AudioBufferSource + GainNode): rustig in- en uitfaden werkt overal,
+// ook op iPad/iPhone, en afspelen hangt niet af van een directe tik.
+export const CLIP_PLAY_SECONDS = 10;
+export const CLIP_FADE_SECONDS = 3;
+const STOP_FADE_SECONDS = 0.8;
+
+export function createClipPlayer(store, { rng = Math.random, getAudioContext = getContext, playSeconds = CLIP_PLAY_SECONDS, fadeSeconds = CLIP_FADE_SECONDS } = {}) {
   let metas = [];
   let lastId = null;
-  let current = null;
+  let current = null; // { src, gain, ac }
+  let token = 0;
 
   const poolFor = group => metas.filter(m => m.group === group || m.group === 'both');
 
-  function stopCurrent() {
+  function stopCurrent(fade = STOP_FADE_SECONDS) {
+    token++; // een nog ladend fragment niet meer starten
     if (!current) return;
-    try { current.audio.pause(); } catch {}
-    URL.revokeObjectURL?.(current.url);
+    const { src, gain, ac } = current;
     current = null;
+    try {
+      const t = ac.currentTime;
+      gain.gain.cancelScheduledValues?.(t);
+      gain.gain.setValueAtTime(gain.gain.value ?? getVolume(), t);
+      gain.gain.linearRampToValueAtTime(0.0001, t + fade);
+      src.stop(t + fade + 0.05);
+    } catch { /* al gestopt */ }
     duck(false);
   }
 
   async function play(meta) {
-    if (!meta || !AudioCtor) return;
+    const ac = getAudioContext();
+    if (!meta || !ac) return;
+    const my = ++token;
     const blob = await store.get(meta.id);
-    if (!blob) return;
-    stopCurrent();
-    const url = URL.createObjectURL(blob);
-    const audio = new AudioCtor(url);
-    try { audio.volume = getVolume(); } catch {}
-    const entry = { audio, url };
+    if (!blob || my !== token) return;
+    let buffer;
+    try { buffer = await ac.decodeAudioData(await blob.arrayBuffer()); }
+    catch (e) { console.warn('Geluidje kon niet worden afgespeeld:', meta.name, e); return; }
+    if (my !== token || !isEnabled()) return;
+    stopCurrent(0.3);
+    token = my; // stopCurrent verhoogt token; dit fragment is de huidige
+    const src = ac.createBufferSource();
+    const gain = ac.createGain();
+    src.buffer = buffer;
+    src.connect(gain).connect(ac.destination);
+    const t = ac.currentTime;
+    const vol = getVolume();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(vol, t + 0.15);
+    if (buffer.duration > playSeconds) {
+      gain.gain.setValueAtTime(vol, t + playSeconds);
+      gain.gain.linearRampToValueAtTime(0.0001, t + playSeconds + fadeSeconds);
+      src.stop(t + playSeconds + fadeSeconds + 0.05);
+    }
+    const entry = { src, gain, ac };
     current = entry;
-    const finish = () => { if (current === entry) { URL.revokeObjectURL?.(url); current = null; duck(false); } };
-    audio.addEventListener?.('ended', finish);
-    audio.addEventListener?.('error', finish);
+    src.onended = () => { if (current === entry) { current = null; duck(false); } };
     duck(true);
-    try { await audio.play(); } catch { finish(); }
+    src.start(t);
   }
 
-  // geluid uit = ook een spelend fragment meteen stoppen
+  // geluid uit = ook een spelend fragment meteen (zacht) stoppen
   onEnabledChange(on => { if (!on) stopCurrent(); });
 
   return {

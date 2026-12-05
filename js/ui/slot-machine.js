@@ -34,7 +34,7 @@ export function createSlotMachine(container, { getPlayers, getActions, onResult 
       <div class="sm-machine">
         <span class="sm-rivet" style="left:22px;top:118px"></span><span class="sm-rivet" style="right:22px;top:118px"></span>
         <span class="sm-rivet" style="left:22px;bottom:22px"></span><span class="sm-rivet" style="right:22px;bottom:22px"></span>
-        <div class="sm-marquee"><div class="sm-title">★ SINT SLOT ★</div><div class="sm-tag">wie · doet wat · met wie</div></div>
+        <div class="sm-marquee"><div class="sm-title">SINT SLOTMACHINE</div><div class="sm-tag">wie · doet wat · met wie</div></div>
         <div class="sm-bulbs">${'<div class="sm-bulb"></div>'.repeat(16)}</div>
         <div class="sm-reels">
           ${['WIE', 'DOET', 'MET'].map((l, i) => `<div class="sm-col"><div class="sm-label">${l}</div><div class="sm-wrap"><div class="sm-win"><div class="sm-drum" data-reel="${i}"></div></div><div class="sm-payline"></div></div></div>`).join('')}
@@ -157,7 +157,7 @@ export function createSlotMachine(container, { getPlayers, getActions, onResult 
         anim.cancel();
         reel.blur.setAttribute('stdDeviation', '0 0');
         reel.wrap.style.filter = '';
-        sfx.thunk();
+        if (!destroyed) sfx.thunk();
         resolve();
       };
       anim.onfinish = done;
