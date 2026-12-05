@@ -19,6 +19,19 @@ export function groupFiles(files) {
   return out;
 }
 
+/** Laat bestanden weg die er al zijn (zelfde naam + grootte) of die dubbel gekozen zijn. */
+export function filterNewFiles(picked, existing) {
+  const seen = new Set((existing || []).map(f => `${f.name}|${f.size}`));
+  const out = [];
+  for (const f of picked || []) {
+    const key = `${f.name}|${f.size}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(f);
+  }
+  return out;
+}
+
 export function pickNext(pool, lastId, rng = Math.random) {
   if (!pool.length) return null;
   if (pool.length === 1) return pool[0];
@@ -65,7 +78,7 @@ export function createClipStore(dbName = 'dds_clips') {
       return safe(tx('readwrite', s => s.add({ blob, name, group: ['joker', 'gokkast'].includes(group) ? group : 'both', added: Date.now() })), null);
     },
     list() {
-      return safe(tx('readonly', s => s.getAll()).then(all => (all || []).map(({ id, name, group, added }) => ({ id, name, group, added }))), []);
+      return safe(tx('readonly', s => s.getAll()).then(all => (all || []).map(({ id, name, group, added, blob }) => ({ id, name, group, added, size: blob ? blob.size : 0 }))), []);
     },
     get(id) { return safe(tx('readonly', s => s.get(id)).then(r => r ? r.blob : null), null); },
     remove(id) { return safe(tx('readwrite', s => s.delete(id)), null); },
