@@ -70,3 +70,45 @@
 @keyframes sm-pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .sm-result.pop { animation: none; } }
 .sm-reels, .sm-plate { cursor: pointer; }
+
+/* ===== Sint Slots, Sinterklaasstijl (5 dec) ===== */
+.sm-stage { --H: 100px; }
+.sm-wrap { height: 176px; }
+.sm-machine { margin-top: 54px; }
+/* gouden sierlijst binnen de kast */
+.sm-machine::after {
+  content: ''; position: absolute; inset: 12px; border-radius: 110px 110px 18px 18px; pointer-events: none;
+  border: 2px solid rgba(231,185,74,.65); box-shadow: inset 0 0 0 4px rgba(231,185,74,.12);
+}
+/* mijter bovenop de lichtbak */
+.sm-crest { position: absolute; left: 50%; top: -50px; transform: translateX(-50%); z-index: 2; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); }
+.sm-crest svg { display: block; }
+.sm-marquee { padding-top: 30px; }
+
+/* display = uitslag in de machine (vervangt het bord en het losse uitslagvak) */
+.sm-result.sm-display {
+  width: auto; margin: 20px 34px 0; min-height: 88px; padding: 14px 30px; border-radius: 44px;
+  background: linear-gradient(180deg, #fff6ee 0%, #f8e2d4 100%);
+  box-shadow: inset 0 0 0 4px var(--gold), inset 0 0 0 7px #fff6ee, inset 0 0 0 9px rgba(200,53,45,.55), 0 4px 0 rgba(0,0,0,.22), 0 0 18px rgba(255,200,120,.35);
+}
+.sm-display.idle { cursor: pointer; }
+.sm-display.idle .big { font-family: var(--f-display); font-style: normal; font-size: 26px; color: var(--red); text-shadow: 2px 2px 0 var(--gold); letter-spacing: .5px; }
+.sm-display .hint { font-family: var(--f-serif); font-style: italic; font-size: 14px; color: var(--ink-soft); }
+.sm-display .big { font-size: 27px; }
+.sm-display.idle:hover .big { filter: brightness(1.08); }
+
+/* bakje met chocolademunten en pepernoten */
+.sm-tray {
+  position: relative; width: 54%; height: 46px; margin: 16px auto 0; overflow: hidden;
+  border-radius: 0 0 18px 18px; border-top: 5px solid #d9d5cc;
+  background: linear-gradient(180deg, #3d0b08, #6a1712); box-shadow: inset 0 8px 12px rgba(0,0,0,.55);
+}
+.sm-tray i { position: absolute; display: block; transform: rotate(var(--r, 0deg)); }
+.tr-coin { width: 26px; height: 26px; margin-left: -13px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #a0653a 0%, #6b3b1c 58%, #4a2710 100%);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.12), 0 2px 2px rgba(0,0,0,.45); }
+.tr-coin.gold { background: radial-gradient(circle at 38% 34%, #fff2b0 0%, #e7b94a 50%, #a8791d 100%); box-shadow: inset 0 0 0 3px rgba(255,255,255,.35), 0 2px 2px rgba(0,0,0,.45); }
+.tr-nut { width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #d4955a, #7a4720); box-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.sm-machine.won .sm-tray i { animation: tray-hop .55s cubic-bezier(.3,1.6,.5,1) var(--d, 0ms) 2; }
+@keyframes tray-hop { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 45% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 25deg)); } }
+@media (prefers-reduced-motion: reduce) { .sm-machine.won .sm-tray i { animation: none; } }

@@ -4,9 +4,21 @@ import { sfx } from '../core/sound.js';
 import { celebrate } from './fx.js';
 import { pawnSvg } from './pawn.js';
 
-const H = 86;
+const H = 100;
 const STAGE_W = 820;
 let uid = 0;
+
+// mijter bovenop de lichtbak
+const MITRE_SVG = `<svg viewBox="0 0 80 96" width="64" height="77">
+  <path d="M40 4 C58 18 70 36 70 58 L70 86 L10 86 L10 58 C10 36 22 18 40 4Z" fill="#c8352d" stroke="#e7b94a" stroke-width="4"/>
+  <path d="M40 22 V74 M24 46 H56" stroke="#e7b94a" stroke-width="7" stroke-linecap="round"/>
+  <rect x="8" y="80" width="64" height="12" rx="4" fill="#e7b94a"/>
+</svg>`;
+// bakje met chocolademunten en pepernoten
+const TRAY_HTML = [
+  ['coin', 18, 6, -8], ['nut', 30, 2, 0], ['coin gold', 42, 8, 12], ['nut', 55, 4, 0], ['coin', 66, 7, 20],
+  ['nut', 76, 3, 0], ['coin gold', 24, 14, 30], ['nut', 48, 15, 0], ['coin', 60, 15, -14],
+].map(([k, x, y, r], i) => `<i class="tr-${k.split(' ')[0]}${k.includes('gold') ? ' gold' : ''}" style="left:${x}%;bottom:${y}px;--r:${r}deg;--d:${i * 40}ms"></i>`).join('');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const isReduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -34,22 +46,23 @@ export function createSlotMachine(container, { getPlayers, getActions, onResult 
       <div class="sm-machine">
         <span class="sm-rivet" style="left:22px;top:118px"></span><span class="sm-rivet" style="right:22px;top:118px"></span>
         <span class="sm-rivet" style="left:22px;bottom:22px"></span><span class="sm-rivet" style="right:22px;bottom:22px"></span>
+        <div class="sm-crest" aria-hidden="true">${MITRE_SVG}</div>
         <div class="sm-marquee"><div class="sm-title">SINT SLOTS</div><div class="sm-tag">wie · doet wat · met wie</div></div>
         <div class="sm-bulbs">${'<div class="sm-bulb"></div>'.repeat(16)}</div>
         <div class="sm-reels">
           ${['WIE', 'DOET', 'MET'].map((l, i) => `<div class="sm-col"><div class="sm-label">${l}</div><div class="sm-wrap"><div class="sm-win"><div class="sm-drum" data-reel="${i}"></div></div><div class="sm-payline"></div></div></div>`).join('')}
         </div>
-        <div class="sm-plate">TREK AAN DE HENDEL · OF DRUK OP SPATIE</div>
-        <div class="sm-tray"></div>
+        <div class="sm-result sm-display idle" aria-live="polite"><div class="big">Trek aan de hendel!</div><div class="hint">of druk op de spatiebalk</div></div>
+        <div class="sm-tray" aria-hidden="true">${TRAY_HTML}</div>
         <div class="sm-lever" role="button" tabindex="0" aria-label="Trek aan de hendel">
           <div class="mount"></div><div class="arm"><div class="knob"></div></div><div class="hub"></div>
         </div>
       </div>
-      <div class="sm-result idle" aria-live="polite"><div class="big">Trek aan de hendel… wie is er aan de beurt?</div></div>
     </div>`;
 
   const stage = container.querySelector('.sm-stage');
   const resultEl = container.querySelector('.sm-result');
+  const machineEl = container.querySelector('.sm-machine');
   const reels = [0, 1, 2].map(i => ({
     el: container.querySelector(`[data-reel="${i}"]`),
     wrap: container.querySelectorAll('.sm-wrap')[i],
@@ -87,7 +100,7 @@ export function createSlotMachine(container, { getPlayers, getActions, onResult 
       const k = i % entries.length;
       // meten op de geklemde .txt én de .fit (een geklemde box meldt zijn volledige hoogte)
       const measure = [fit, ...fit.querySelectorAll('.txt, .sub')];
-      if (sizes[k] === undefined) sizes[k] = fit.dataset.kind === 'name' ? fitText(fit, 23, 12, measure) : fitText(fit, 19, 11, measure);
+      if (sizes[k] === undefined) sizes[k] = fit.dataset.kind === 'name' ? fitText(fit, 30, 12, measure) : fitText(fit, 24, 11, measure);
       else fit.style.fontSize = sizes[k] + 'px';
     }
     reel.angle = 0;
@@ -172,8 +185,9 @@ export function createSlotMachine(container, { getPlayers, getActions, onResult 
     spinning = true;
     container.classList.add('sm-busy');
     onSpinStart();
-    resultEl.className = 'sm-result idle';
+    resultEl.className = 'sm-result sm-display idle';
     resultEl.innerHTML = '<div class="big">Daar gaat-ie…</div>';
+    machineEl.classList.remove('won');
     bulbMode = 'chase';
 
     const s = pickSpin(players.length, actions.length);
@@ -192,9 +206,10 @@ export function createSlotMachine(container, { getPlayers, getActions, onResult 
     const verb = actie.verb || actie.face;
     const sentence = `${wie.name} ${verb} ${met.name}!`;
     const who = p => `<span class="who">${pawnSvg(p.color, p.mark)}${esc(p.name)}</span>`;
-    resultEl.className = 'sm-result';
+    resultEl.className = 'sm-result sm-display';
     void resultEl.offsetWidth;
-    resultEl.className = 'sm-result pop';
+    resultEl.className = 'sm-result sm-display pop';
+    machineEl.classList.add('won');
     resultEl.innerHTML = `<div class="big">${who(wie)} <span class="verb">${esc(verb)}</span> ${who(met)}!</div>` +
       (actie.sub && !actie.verb ? `<div class="small">(${esc(actie.sub)})</div>` : '');
     fit(); // de uitslag kan hoger zijn dan de lege uitslag: opnieuw schalen
@@ -265,7 +280,7 @@ export function createSlotMachine(container, { getPlayers, getActions, onResult 
   lever.addEventListener('pointercancel', end);
   // op kleine schermen is de hendel klein: tik op de rollen of het bordje werkt ook
   container.querySelector('.sm-reels').addEventListener('click', () => autoPull());
-  container.querySelector('.sm-plate').addEventListener('click', () => autoPull());
+  resultEl.addEventListener('click', () => { if (resultEl.classList.contains('idle')) autoPull(); });
   lever.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); autoPull(); } });
   const onKey = e => {
     if (!(e.code === 'Space' || e.key === 'Enter')) return;
