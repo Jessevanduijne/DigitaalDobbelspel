@@ -287,3 +287,33 @@ body.has-stage { overflow: hidden; }
 .finish-card h2 { font-family: var(--f-display); font-weight: 400; color: var(--red); font-size: clamp(24px, 4vw, 34px); text-shadow: 2px 2px 0 var(--gold); margin-top: 6px; }
 .finish-rule { font-weight: 900; font-size: clamp(18px, 2.6vw, 24px); line-height: 1.3; margin-top: 14px; }
 .finish-sub { color: var(--ink-soft); font-size: 17px; margin: 10px 0 20px; }
+
+/* joker (1) links, Sint Slots (6) rechts; op tablet/telefoon ook in die volgorde */
+@media (max-width: 1100px) { .g-joker { order: 1; } .g-slots { order: 2; } }
+
+/* ===== speelse hover ===== */
+.pic-btn { position: relative; }
+.pic-frame::after { /* glimlicht dat over de afbeelding strijkt */
+  content: ''; position: absolute; inset: -20% auto -20% -60%; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+  transform: translateX(0) skewX(-12deg); opacity: 0;
+}
+.pic-btn:hover:not(:disabled) .pic-frame::after { animation: pic-shine .9s ease-out; }
+@keyframes pic-shine { 0% { opacity: 0; transform: translateX(0) skewX(-12deg); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateX(420%) skewX(-12deg); } }
+
+.pic-btn:hover:not(:disabled) { box-shadow: 0 0 0 3px var(--gold), 0 0 28px rgba(231,185,74,.55), 0 16px 30px rgba(0,0,0,.28); }
+/* joker: kaart kantelt speels heen en weer */
+.g-joker .pic-btn:hover:not(:disabled) .pic-frame img { animation: hover-joker .7s ease-in-out both; }
+@keyframes hover-joker { 0% { transform: none; } 30% { transform: rotate(-7deg) scale(1.07); } 60% { transform: rotate(5deg) scale(1.08); } 100% { transform: rotate(-2deg) scale(1.07); } }
+/* Sint Slots: machine wiebelt alsof er een jackpot komt */
+.g-slots .pic-btn:hover:not(:disabled) .pic-frame img { animation: hover-slots .6s ease-in-out both; }
+@keyframes hover-slots { 0% { transform: none; } 20% { transform: translateY(-6px) scale(1.05); } 40% { transform: translateY(0) scale(1.05) rotate(-2deg); } 60% { transform: translateY(-3px) scale(1.06) rotate(2deg); } 100% { transform: translateY(-2px) scale(1.06); } }
+/* het dobbelsteentje rolt */
+.pic-btn:hover:not(:disabled) .pic-cap .die { animation: hover-die .6s ease-out; }
+@keyframes hover-die { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+.pic-btn:active:not(:disabled) .pic-frame img { transform: scale(.98); animation: none; }
+
+@media (hover: none) { .pic-btn:hover .pic-frame img, .pic-btn:hover .pic-frame::after, .pic-btn:hover .pic-cap .die { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .pic-btn:hover .pic-frame img, .pic-btn:hover .pic-frame::after, .pic-btn:hover .pic-cap .die { animation: none !important; }
+}

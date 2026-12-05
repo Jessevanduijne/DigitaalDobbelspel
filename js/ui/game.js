@@ -28,17 +28,17 @@ export function mountGame(root, ctx) {
       </div>
     </header>
     <div class="g-box">
+      <section class="g-comp g-pic g-joker" aria-label="Joker">
+        <div class="g-joker-slot" data-deck></div>
+      </section>
+      <section class="g-comp g-rules" aria-label="Spelregelkaart">
+        <div class="g-rulecard" data-rulecard></div>
+      </section>
       <section class="g-comp g-pic g-slots" aria-label="Sint Slots">
         <button class="pic-btn" data-open-slot aria-label="Sint Slots: trek aan de hendel">
           <span class="pic-frame"><img src="assets/img/sint-slots.jpg" alt="" width="653" height="900" draggable="false"></span>
           <span class="pic-cap">${dieSvg(6, { label: false, pip: '#b8302a' })}<span>Gooi je een 6?</span></span>
         </button>
-      </section>
-      <section class="g-comp g-rules" aria-label="Spelregelkaart">
-        <div class="g-rulecard" data-rulecard></div>
-      </section>
-      <section class="g-comp g-pic g-joker" aria-label="Joker">
-        <div class="g-joker-slot" data-deck></div>
       </section>
     </div>
     <div class="hg-fab-wrap">
