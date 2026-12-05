@@ -6,7 +6,7 @@ test('drie rondes met elk zes regels', () => {
   ROUNDS.forEach(r => assertEqual(r.rules.length, 6));
 });
 test('regel 1 is joker en regel 6 gokkast in elke ronde', () => {
-  ROUNDS.forEach(r => { assertEqual(r.rules[0], 'Trek een jokerkaart'); assertEqual(r.rules[5], 'Sint Slotmachine'); });
+  ROUNDS.forEach(r => { assertEqual(r.rules[0], 'Trek een jokerkaart'); assertEqual(r.rules[5], 'Sint Slots'); });
 });
 test('ronde 1 regel 3 zonder drank', () => assertEqual(ROUNDS[0].rules[2], 'Helaas, niks'));
 test('8 acties, 16 jokers, één gokkastjoker', () => {
@@ -17,4 +17,4 @@ test('8 acties, 16 jokers, één gokkastjoker', () => {
 test('limieten', () => assertEqual(LIMITS, { minPlayers: 3, maxPlayers: 20 }));
 test('10 pionkleuren en 5 uitroepen', () => { assertEqual(PAWN_COLORS.length, 10); assertEqual(EXCLAMATIONS, ['Hoera!', 'Jippie!', 'Wow!', 'Leuk!', 'Yes!']); });
 
-test('slotmachine-joker heet Sint Slotmachine', () => assertEqual(SLOT_JOKER_TEXT, 'Sint Slotmachine!'));
+test('slotmachine-joker heet Sint Slots', () => assertEqual(SLOT_JOKER_TEXT, 'Sint Slots!'));
