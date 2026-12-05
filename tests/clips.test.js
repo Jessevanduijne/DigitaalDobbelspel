@@ -48,7 +48,13 @@ export function fakeAudioCtx(duration = 18) {
   return {
     currentTime: 100, destination: {}, calls,
     decodeAudioData: async () => ({ duration }),
-    createBufferSource() { return { buffer: null, connect(n) { return n; }, start: t => calls.push(['start', t]), stop: t => calls.push(['stop', t]), onended: null }; },
+    createBufferSource() {
+      // net als een echte browser: stop() vóór start() geeft een fout
+      const src = { buffer: null, started: false, connect(n) { return n; }, onended: null,
+        start(t) { src.started = true; calls.push(['start', t]); },
+        stop(t) { if (!src.started) throw new Error('InvalidStateError: stop zonder start'); calls.push(['stop', t]); } };
+      return src;
+    },
     createGain() { return { gain: param('gain'), connect(n) { return n; } }; },
   };
 }

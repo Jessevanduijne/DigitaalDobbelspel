@@ -128,16 +128,16 @@ export function createClipPlayer(store, { rng = Math.random, getAudioContext = g
     const vol = getVolume();
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.linearRampToValueAtTime(vol, t + 0.15);
+    const entry = { src, gain, ac };
+    current = entry;
+    src.onended = () => { if (current === entry) { current = null; duck(false); } };
+    duck(true);
+    src.start(t); // eerst starten: stop() vóór start() geeft in browsers een fout
     if (buffer.duration > playSeconds) {
       gain.gain.setValueAtTime(vol, t + playSeconds);
       gain.gain.linearRampToValueAtTime(0.0001, t + playSeconds + fadeSeconds);
       src.stop(t + playSeconds + fadeSeconds + 0.05);
     }
-    const entry = { src, gain, ac };
-    current = entry;
-    src.onended = () => { if (current === entry) { current = null; duck(false); } };
-    duck(true);
-    src.start(t);
   }
 
   // geluid uit = ook een spelend fragment meteen (zacht) stoppen
