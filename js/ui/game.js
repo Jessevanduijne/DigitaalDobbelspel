@@ -24,7 +24,6 @@ export function mountGame(root, ctx) {
       <div class="g-actions">
         <button class="btn btn-sm btn-ghost" data-rulebook>📖 <span class="lbl">Spelregelboekje</span></button>
         <button class="btn btn-sm btn-ghost" data-players>👥 <span class="lbl">Spelers</span></button>
-        <button class="btn btn-sm btn-ghost" data-reset>↺ <span class="lbl">Opnieuw beginnen</span></button>
         <button class="icon-btn" data-sound aria-pressed="true" title="Geluid aan/uit"></button>
       </div>
     </header>
@@ -78,7 +77,7 @@ export function mountGame(root, ctx) {
 
   function setBusy(b) {
     ctx.busy = b;
-    root.querySelectorAll('.g-tab, [data-special], [data-open-slot], [data-reset]').forEach(el => { el.disabled = b; });
+    root.querySelectorAll('.g-tab, [data-special], [data-open-slot]').forEach(el => { el.disabled = b; });
     parts.deck?.setDisabled?.(b);
   }
   ctx.setBusy = setBusy;
@@ -146,23 +145,6 @@ export function mountGame(root, ctx) {
   soundBtn.addEventListener('click', () => { unlock(); setEnabled(!isEnabled()); state.sound.effects = isEnabled(); ctx.save(); renderSound(); });
   root.querySelector('[data-players]').addEventListener('click', () => { ctx.setupFrom = 'game'; ctx.showScreen('setup'); });
   root.querySelector('[data-rulebook]').addEventListener('click', () => ctx.openRulebook?.());
-  root.querySelector('[data-reset]').addEventListener('click', () => {
-    if (ctx.busy) return;
-    if (!confirm('Opnieuw beginnen? Jullie gaan terug naar ronde 1 met dezelfde spelers. De jokerstapel wordt geschud en de zandloper gaat terug.')) return;
-    ctx.resetGame();
-  });
-
-  ctx.resetGame = () => {
-    closers.forEach(c => c(true));
-    ctx.clips?.stop?.();
-    state.round = 1;
-    ctx.save();
-    parts.deck?.rebuild?.();
-    parts.hourglass?.reset?.();
-    renderRules();
-    showBanner('↺ Nieuw spel: ronde 1');
-  };
-
   renderSound();
   renderRules();
 
@@ -203,6 +185,6 @@ export function mountGame(root, ctx) {
     parts.hourglass?.destroy?.();
     document.removeEventListener('pointerdown', onDocDown);
     document.removeEventListener('keydown', onEsc);
-    ctx.openSlot = null; ctx.openJoker = null; ctx.refreshGame = null; ctx.hourglass = null; ctx.resetGame = null;
+    ctx.openSlot = null; ctx.openJoker = null; ctx.refreshGame = null; ctx.hourglass = null;
   };
 }

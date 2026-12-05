@@ -20,6 +20,15 @@ export function defaultState() {
   };
 }
 
+/** Zet het spel helemaal terug (spelers, ronde, regels, zandloper); alleen de geluidsinstelling blijft. */
+export function resetState(state) {
+  const fresh = defaultState();
+  const sound = { ...state.sound };
+  for (const k of Object.keys(state)) delete state[k];
+  Object.assign(state, fresh, { sound, screen: 'setup' });
+  return state;
+}
+
 export function safeLocalStorage() {
   try {
     const ls = window.localStorage;

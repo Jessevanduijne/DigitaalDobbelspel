@@ -1,4 +1,4 @@
-import { test, assertEqual } from './harness.js';
+import { test, assert, assertEqual } from './harness.js';
 import { defaultState, loadState, saveState, STORAGE_KEY } from '../js/core/store.js';
 import { DEFAULT_JOKERS, DEFAULT_ACTIONS } from '../js/data/defaults.js';
 
@@ -73,4 +73,17 @@ test('store: nooit aangepaste (oude standaard)acties worden de nieuwe standaard'
 test('store: zelf aangepaste acties blijven staan', () => {
   const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, actions: [{ face: 'danst met' }] }) }));
   assertEqual(st.actions, [{ face: 'danst met' }]);
+});
+
+// ---- reset vanuit het spelregelboekje ----
+import { resetState } from '../js/core/store.js';
+test('resetState: spelers weg, ronde 1, standaardregels, geluidsinstelling blijft', () => {
+  const st = { ...defaultState(), players: [{ id: 'a', name: 'Oma' }], round: 3, jokers: ['Eigen'], actions: [{ face: 'danst met' }],
+    namedJokers: false, timer: { enabled: true, minutes: 7, hidden: true }, sound: { effects: false, volume: 0.3 }, screen: 'game' };
+  const same = resetState(st);
+  assert(same === st, 'moet hetzelfde object aanpassen');
+  assertEqual(st.players, []); assertEqual(st.round, 1);
+  assertEqual(st.jokers, DEFAULT_JOKERS); assertEqual(st.actions, DEFAULT_ACTIONS); assertEqual(st.namedJokers, true);
+  assertEqual(st.timer, defaultState().timer);
+  assertEqual(st.sound, { effects: false, volume: 0.3 });
 });

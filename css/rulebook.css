@@ -37,3 +37,6 @@
 .rb-mini.del { background: #e9d9b8; color: var(--ink); font-size: 17px; }
 .rb-clips > .btn { margin-top: 14px; }
 .rb-stage .stage-body { align-items: center; }
+.rb-reset-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; font-weight: 800; }
+.rb-reset-list li { background: #fff; border-radius: 8px; padding: 8px 12px; }
+.rb-danger { margin-top: 6px; }

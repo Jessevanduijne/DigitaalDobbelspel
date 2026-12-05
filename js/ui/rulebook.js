@@ -6,7 +6,7 @@ import { openStage } from './stage.js';
 import { pawnSvg } from './pawn.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const TABS = [['spelers', 'Spelers'], ['gokkast', 'Sint Slots'], ['jokers', 'Jokers'], ['geluid', 'Geluid'], ['zandloper', 'Zandloper']];
+const TABS = [['spelers', 'Spelers'], ['gokkast', 'Sint Slots'], ['jokers', 'Jokers'], ['geluid', 'Geluid'], ['zandloper', 'Zandloper'], ['reset', 'Opnieuw beginnen']];
 const GROUP_LABEL = { joker: 'Joker', gokkast: 'Gokkast', both: 'Allebei' };
 
 function isIOS() {
@@ -33,7 +33,7 @@ export function openRulebook(ctx, startTab = 'spelers') {
 
   function render() {
     book.querySelectorAll('.rb-tab').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-    ({ spelers: pagePlayers, gokkast: pageActions, jokers: pageJokers, geluid: pageSound, zandloper: pageTimer })[tab]();
+    ({ spelers: pagePlayers, gokkast: pageActions, jokers: pageJokers, geluid: pageSound, zandloper: pageTimer, reset: pageReset })[tab]();
   }
 
   // ---------- Spelers ----------
@@ -200,6 +200,27 @@ export function openRulebook(ctx, startTab = 'spelers') {
     page.querySelector('[data-min]').onchange = e => {
       const n = Math.min(120, Math.max(1, Math.round(+e.target.value) || 20));
       e.target.value = n; state.timer.minutes = n; ctx.hourglass?.setMinutes(n); ctx.save();
+    };
+  }
+
+  // ---------- Opnieuw beginnen ----------
+  function pageReset() {
+    page.innerHTML = `
+      <h3>Opnieuw beginnen</h3>
+      <p class="rb-hint">Alles gaat terug naar het begin, voor een nieuw spel met een nieuw gezelschap:</p>
+      <ul class="rb-reset-list">
+        <li>👥 De spelers worden verwijderd</li>
+        <li>🎵 Je eigen geluidjes worden van dit apparaat verwijderd</li>
+        <li>🃏 De jokerstapel wordt opnieuw geschud</li>
+        <li>1️⃣ Terug naar ronde 1, de zandloper gaat terug</li>
+        <li>📖 Eigen jokers en Sint Slots-acties worden weer de standaard</li>
+      </ul>
+      <p class="rb-hint small">Je geluidsinstelling (aan/uit en volume) blijft bewaard.</p>
+      <button class="btn rb-danger" data-reset-all>↺ Alles wissen en opnieuw beginnen</button>`;
+    page.querySelector('[data-reset-all]').onclick = async () => {
+      if (!confirm('Weet je het zeker? Spelers, eigen geluidjes en eigen regels worden gewist.')) return;
+      close(true);
+      await ctx.resetAll?.();
     };
   }
 

@@ -1,5 +1,5 @@
 // Opstarten en schermen wisselen.
-import { loadState, saveState } from './core/store.js';
+import { loadState, saveState, resetState } from './core/store.js';
 import { LIMITS } from './data/defaults.js';
 import { setEnabled, setVolume } from './core/sound.js';
 import { mountLanding } from './ui/landing.js';
@@ -21,6 +21,17 @@ export const ctx = {
   clipStore: null,
   clips: null,
   openRulebook: tab => openRulebook(ctx, tab),
+};
+// Alles wissen en opnieuw beginnen (vanuit het spelregelboekje)
+ctx.resetAll = async () => {
+  ctx.clips?.stop?.(0.3);
+  try { await ctx.clipStore?.clear?.(); await ctx.clips?.refresh?.(); } catch (e) { console.warn(e); }
+  ctx.hourglassCountdown?.pause?.();
+  ctx.hourglassCountdown = null;
+  resetState(state);
+  ctx.save();
+  ctx.setupFrom = 'landing';
+  showScreen('setup');
 };
 ctx.clipStore = createClipStore();
 ctx.clips = createClipPlayer(ctx.clipStore);
