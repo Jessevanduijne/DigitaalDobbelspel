@@ -27,7 +27,7 @@ export function mountJokerDeck(slotEl, ctx, { animScale = 1, onOverlay = () => {
   slotEl.innerHTML = `
     <button class="pic-btn" data-draw aria-label="Joker: trek een jokerkaart">
       <span class="pic-frame"><img src="assets/img/joker.jpg" alt="" width="778" height="900" draggable="false"></span>
-      <span class="pic-cap"><b>Joker</b><i>Trek een jokerkaart!</i></span>
+      <span class="pic-cap">${dieSvg(1, { label: false, pip: '#b8302a' })}<span>Gooi je een 1?</span></span>
     </button>`;
 
   function rebuild() {
