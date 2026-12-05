@@ -5,6 +5,7 @@ import { dieSvg } from './dice.js';
 import { logoMarkHTML } from './logo.js';
 import { openStage } from './stage.js';
 import { createSlotMachine } from './slot-machine.js';
+import { actionsForRound } from '../core/slot-logic.js';
 import { mountJokerDeck } from './joker-deck.js';
 import { mountHourglass } from './hourglass.js';
 import { showBanner } from './banner.js';
@@ -129,7 +130,7 @@ export function mountGame(root, ctx) {
     host.closest('.stage-overlay').classList.add('slot-stage');
     machine = createSlotMachine(host, {
       getPlayers: () => state.players,
-      getActions: () => state.actions,
+      getActions: () => actionsForRound(state.actions, state.round), // alleen acties van de huidige ronde
       keyboard: true,
       onSpinStart: () => { setBusy(true); ctx.clips?.playRandom?.('gokkast'); },
       onResult: () => setBusy(false),

@@ -37,8 +37,10 @@ export const ROUNDS = [
   },
 ];
 
+// rounds: in welke rondes de actie op de Sint Slots kan vallen (geen rounds = altijd)
 export const DEFAULT_ACTIONS = [
-  { face: 'pakt een cadeau voor', sub: 'van de stapel of van iemand anders' },
+  { face: 'pakt een cadeau voor', sub: 'van de stapel of van iemand anders', rounds: [1] },
+  { face: 'pakt een cadeau uit met', sub: 'allebei een eigen cadeau', rounds: [2] },
   { face: 'ruilt een cadeau met' },
   { face: 'steelt een cadeau van' },
   { face: 'geeft een cadeau aan' },
@@ -75,7 +77,10 @@ export const DEFAULT_JOKERS = [
 // Standaardlijsten van vóór 5 december. Een bewaard spel dat precies deze lijst heeft
 // (dus nooit zelf aangepast), krijgt automatisch de nieuwe standaard.
 export const LEGACY_DEFAULT_JOKERS_V1 = DEFAULT_JOKERS.filter(j => !j.startsWith('Jackpot!'));
-export const LEGACY_DEFAULT_ACTIONS_V1 = DEFAULT_ACTIONS.map(a => ({ ...a,
+// v2 = de 8 acties van 5 december (met "twee cadeaus", nog zonder rondes)
+export const LEGACY_DEFAULT_ACTIONS_V2 = DEFAULT_ACTIONS.filter(a => a.face !== 'pakt een cadeau uit met').map(({ rounds, ...a }) => a);
+// v1 = de oorspronkelijke 8 acties (met "alle cadeaus")
+export const LEGACY_DEFAULT_ACTIONS_V1 = LEGACY_DEFAULT_ACTIONS_V2.map(a => ({ ...a,
   face: a.face === 'geeft twee cadeaus aan' ? 'geeft alle cadeaus aan' : a.face === 'krijgt twee cadeaus van' ? 'krijgt alle cadeaus van' : a.face }));
 
 export const EXCLAMATIONS = ['Hoera!', 'Jippie!', 'Wow!', 'Leuk!', 'Yes!'];

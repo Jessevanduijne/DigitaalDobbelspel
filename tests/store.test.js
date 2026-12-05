@@ -29,7 +29,7 @@ test('store: bewaarde velden winnen, ontbrekende aangevuld', () => {
 test('store: ongeldige waarden hersteld', () => {
   const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, round: 7, actions: [], jokers: 'x', players: [{ foo: 1 }, { name: 'Sam' }] }) }));
   assertEqual(st.round, 1);
-  assertEqual(st.actions.length, 8);
+  assertEqual(st.actions.length, DEFAULT_ACTIONS.length);
   assertEqual(st.jokers.length, DEFAULT_JOKERS.length);
   assertEqual(st.players.map(p => p.name), ['Sam']);
 });
@@ -41,7 +41,7 @@ test('store: opslaan en laden geeft hetzelfde', () => {
 });
 test('store: standaardstate is een verse kopie', () => {
   const a = defaultState(); a.actions.push({ face: 'x' });
-  assertEqual(defaultState().actions.length, 8);
+  assertEqual(defaultState().actions.length, DEFAULT_ACTIONS.length);
 });
 
 test('store: oude slotmachine-jokertekst wordt omgezet', () => {
@@ -55,7 +55,8 @@ test('store: ook de tussentijdse naam "Sint Slotmachine!" wordt omgezet', () => 
 
 // de standaardlijst van vóór 5 december (16 jokers, slotmachinekaart nog met de oude naam)
 const OLD_JOKERS = DEFAULT_JOKERS.filter(j => !j.startsWith('Jackpot!')).map(j => j === 'Sint Slots!' ? 'Draai aan de gokkast!' : j);
-const OLD_ACTIONS = DEFAULT_ACTIONS.map(a => ({ ...a, face: a.face.replace('geeft twee cadeaus aan', 'geeft alle cadeaus aan').replace('krijgt twee cadeaus van', 'krijgt alle cadeaus van') }));
+// de oorspronkelijke 8 standaardacties (vóór 5 december: 'alle cadeaus', zonder rondes)
+const OLD_ACTIONS = DEFAULT_ACTIONS.filter(a => a.face !== 'pakt een cadeau uit met').map(({ rounds, ...a }) => ({ ...a, face: a.face.replace('geeft twee cadeaus aan', 'geeft alle cadeaus aan').replace('krijgt twee cadeaus van', 'krijgt alle cadeaus van') }));
 test('store: nooit aangepaste (oude standaard)jokers worden de nieuwe standaard', () => {
   const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, jokers: OLD_JOKERS }) }));
   assertEqual(st.jokers, DEFAULT_JOKERS);
@@ -86,4 +87,14 @@ test('resetState: spelers weg, ronde 1, standaardregels, geluidsinstelling blijf
   assertEqual(st.jokers, DEFAULT_JOKERS); assertEqual(st.actions, DEFAULT_ACTIONS); assertEqual(st.namedJokers, true);
   assertEqual(st.timer, defaultState().timer);
   assertEqual(st.sound, { effects: false, volume: 0.3 });
+});
+
+test('store: rondes bij acties worden bewaard en opgeschoond', () => {
+  const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, actions: [{ face: 'x', rounds: [3, 1, 1, 9, 'a'] }, { face: 'y', rounds: [] }] }) }));
+  assertEqual(st.actions, [{ face: 'x', rounds: [1, 3] }, { face: 'y' }]);
+});
+test('store: standaardacties van vóór de rondes (8 stuks, "twee cadeaus") worden de nieuwe standaard', () => {
+  const v2 = DEFAULT_ACTIONS.filter(a => a.face !== 'pakt een cadeau uit met').map(({ rounds, ...a }) => a);
+  const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, actions: v2 }) }));
+  assertEqual(st.actions, DEFAULT_ACTIONS);
 });

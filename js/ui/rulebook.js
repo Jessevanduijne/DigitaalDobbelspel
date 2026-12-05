@@ -49,12 +49,16 @@ export function openRulebook(ctx, startTab = 'spelers') {
   function pageActions() {
     page.innerHTML = `
       <h3>Acties op de Sint Slots</h3>
-      <p class="rb-hint">Wie · <b>doet wat</b> · met wie. De kleine regel eronder is optioneel.</p>
+      <p class="rb-hint">Wie · <b>doet wat</b> · met wie. De kleine regel eronder is optioneel. Met <b>1 · 2 · 3</b> kies je in welke rondes een actie op de Sint Slots kan vallen.</p>
       <div class="rb-list">${state.actions.map((a, i) => `
         <div class="rb-row" data-i="${i}">
           <div class="rb-fields">
             <input class="rb-input" data-field="face" value="${esc(a.face)}" maxlength="60" aria-label="Actie ${i + 1}">
             <input class="rb-input small" data-field="sub" value="${esc(a.sub || '')}" maxlength="60" placeholder="kleine regel eronder (optioneel)" aria-label="Toelichting actie ${i + 1}">
+            <div class="rb-rounds" role="group" aria-label="Rondes voor actie ${i + 1}"><span>Ronde</span>${[1, 2, 3].map(n => {
+              const on = !a.rounds || a.rounds.includes(n);
+              return `<button class="rb-round ${on ? 'on' : ''}" data-rnd="${n}" aria-pressed="${on}">${n}</button>`;
+            }).join('')}</div>
           </div>
           <button class="rb-del" data-del aria-label="Verwijder actie ${i + 1}">×</button>
         </div>`).join('')}</div>
@@ -77,6 +81,17 @@ export function openRulebook(ctx, startTab = 'spelers') {
       changed();
     });
     list.addEventListener('click', e => {
+      const chip = e.target.closest('[data-rnd]');
+      if (chip) {
+        const a = state.actions[+chip.closest('.rb-row').dataset.i], n = +chip.dataset.rnd;
+        const cur = new Set(a.rounds || [1, 2, 3]);
+        cur.has(n) ? cur.delete(n) : cur.add(n);
+        if (!cur.size) { msg('Een actie moet in minstens één ronde meedoen.'); return; }
+        if (cur.size === 3) delete a.rounds; else a.rounds = [...cur].sort();
+        chip.classList.toggle('on', cur.has(n)); chip.setAttribute('aria-pressed', String(cur.has(n)));
+        changed();
+        return;
+      }
       if (!e.target.closest('[data-del]')) return;
       if (state.actions.length <= 1) { msg('Er moet minstens één actie blijven.'); return; }
       state.actions.splice(+e.target.closest('.rb-row').dataset.i, 1); changed(); render();
@@ -85,7 +100,7 @@ export function openRulebook(ctx, startTab = 'spelers') {
       state.actions.push({ face: 'nieuwe actie met' }); changed(); render();
       const inputs = page.querySelectorAll('[data-field="face"]'); const last = inputs[inputs.length - 1]; last.focus(); last.select();
     };
-    page.querySelector('[data-reset]').onclick = () => { state.actions = DEFAULT_ACTIONS.map(a => ({ ...a })); changed(); render(); msg('De standaardacties staan er weer.'); };
+    page.querySelector('[data-reset]').onclick = () => { state.actions = DEFAULT_ACTIONS.map(a => ({ ...a, ...(a.rounds ? { rounds: a.rounds.slice() } : {}) })); changed(); render(); msg('De standaardacties staan er weer.'); };
   }
 
   // ---------- Jokers ----------
@@ -112,6 +127,17 @@ export function openRulebook(ctx, startTab = 'spelers') {
       state.jokers[i] = v; changed();
     });
     list.addEventListener('click', e => {
+      const chip = e.target.closest('[data-rnd]');
+      if (chip) {
+        const a = state.actions[+chip.closest('.rb-row').dataset.i], n = +chip.dataset.rnd;
+        const cur = new Set(a.rounds || [1, 2, 3]);
+        cur.has(n) ? cur.delete(n) : cur.add(n);
+        if (!cur.size) { msg('Een actie moet in minstens één ronde meedoen.'); return; }
+        if (cur.size === 3) delete a.rounds; else a.rounds = [...cur].sort();
+        chip.classList.toggle('on', cur.has(n)); chip.setAttribute('aria-pressed', String(cur.has(n)));
+        changed();
+        return;
+      }
       if (!e.target.closest('[data-del]')) return;
       if (state.jokers.length <= 1) { msg('Er moet minstens één joker blijven.'); return; }
       state.jokers.splice(+e.target.closest('.rb-row').dataset.i, 1); changed(); render();

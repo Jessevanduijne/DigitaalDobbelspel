@@ -9,8 +9,8 @@ test('regel 1 is joker en regel 6 gokkast in elke ronde', () => {
   ROUNDS.forEach(r => { assertEqual(r.rules[0], 'Trek een jokerkaart'); assertEqual(r.rules[5], 'Sint Slots'); });
 });
 test('ronde 1 regel 3 zonder drank', () => assertEqual(ROUNDS[0].rules[2], 'Helaas, niks'));
-test('8 acties, 17 jokers, één gokkastjoker', () => {
-  assertEqual(DEFAULT_ACTIONS.length, 8);
+test('9 acties, 17 jokers, één gokkastjoker', () => {
+  assertEqual(DEFAULT_ACTIONS.length, 9);
   assertEqual(DEFAULT_JOKERS.length, 17);
   assertEqual(DEFAULT_JOKERS.filter(j => j === SLOT_JOKER_TEXT).length, 1);
 });
@@ -30,3 +30,12 @@ test('ronde 2 regel 3 gaat door als je niets meer ingepakt hebt', () =>
   assertEqual(ROUNDS[1].rules[2], 'Pak een van je eigen cadeaus uit. Niets meer ingepakt? Wijs iemand aan die mag uitpakken.'));
 test('ronde 3 heeft een afsluiting', () =>
   assertEqual(ROUNDS[2].ending, 'Wie niets heeft, krijgt een cadeau van degene met de meeste.'));
+
+// ---- acties per ronde ----
+test('acties per ronde: "pakt een cadeau voor" alleen ronde 1, "pakt een cadeau uit met" alleen ronde 2', () => {
+  const voor = DEFAULT_ACTIONS.find(a => a.face === 'pakt een cadeau voor');
+  const uit = DEFAULT_ACTIONS.find(a => a.face === 'pakt een cadeau uit met');
+  assertEqual(voor.rounds, [1]);
+  assertEqual(uit.rounds, [2]); assertEqual(uit.sub, 'allebei een eigen cadeau');
+  assertEqual(DEFAULT_ACTIONS.filter(a => a.rounds).length, 2);
+});

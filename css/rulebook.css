@@ -40,3 +40,6 @@
 .rb-reset-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; font-weight: 800; }
 .rb-reset-list li { background: #fff; border-radius: 8px; padding: 8px 12px; }
 .rb-danger { margin-top: 6px; }
+.rb-rounds { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; font-weight: 800; color: var(--ink-soft); }
+.rb-round { width: 30px; height: 26px; border-radius: 6px; border: 0; background: #ebdcbc; color: var(--ink-soft); font-family: var(--f-display); font-size: 12px; cursor: pointer; }
+.rb-round.on { background: var(--red); color: var(--cream-l); box-shadow: 0 2px 0 var(--red-d); }

@@ -154,3 +154,16 @@ test('countdown: geen waarschuwing als de totale tijd 1 minuut of korter is', ()
   const c = createCountdown({ seconds: 60, now: () => t, onWarn() { warned++; } });
   c.start(); t += 30000; c._check(); assertEqual(warned, 0);
 });
+
+// ---- acties per ronde ----
+import { actionsForRound } from '../js/core/slot-logic.js';
+test('actionsForRound: filtert op ronde, acties zonder rondes doen altijd mee', () => {
+  const acts = [{ face: 'a', rounds: [1] }, { face: 'b' }, { face: 'c', rounds: [2, 3] }];
+  assertEqual(actionsForRound(acts, 1).map(a => a.face), ['a', 'b']);
+  assertEqual(actionsForRound(acts, 2).map(a => a.face), ['b', 'c']);
+  assertEqual(actionsForRound(acts, 3).map(a => a.face), ['b', 'c']);
+});
+test('actionsForRound: geen enkele actie voor deze ronde → alle acties (nooit een lege Sint Slots)', () => {
+  const acts = [{ face: 'a', rounds: [1] }];
+  assertEqual(actionsForRound(acts, 3).map(a => a.face), ['a']);
+});

@@ -1,5 +1,5 @@
 // Laden, aanvullen en bewaren van de spelstate in localStorage.
-import { DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LEGACY_SLOT_JOKER_TEXTS, LEGACY_DEFAULT_JOKERS_V1, LEGACY_DEFAULT_ACTIONS_V1 } from '../data/defaults.js';
+import { DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LEGACY_SLOT_JOKER_TEXTS, LEGACY_DEFAULT_JOKERS_V1, LEGACY_DEFAULT_ACTIONS_V1, LEGACY_DEFAULT_ACTIONS_V2 } from '../data/defaults.js';
 
 const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 
@@ -10,7 +10,7 @@ export function defaultState() {
   return {
     version: 1,
     players: [],
-    actions: DEFAULT_ACTIONS.map(a => ({ ...a })),
+    actions: DEFAULT_ACTIONS.map(a => ({ ...a, ...(a.rounds ? { rounds: a.rounds.slice() } : {}) })),
     jokers: DEFAULT_JOKERS.slice(),
     namedJokers: true,
     round: 1,
@@ -56,9 +56,15 @@ function cleanActions(v) {
     const o = { face: a.face };
     if (isNonEmptyStr(a.sub)) o.sub = a.sub;
     if (isNonEmptyStr(a.verb)) o.verb = a.verb;
+    if (Array.isArray(a.rounds)) {
+      const r = [...new Set(a.rounds.filter(n => n === 1 || n === 2 || n === 3))].sort();
+      if (r.length) o.rounds = r;
+    }
     return o;
   });
-  if (sameSet(out.map(a => a.face), LEGACY_DEFAULT_ACTIONS_V1.map(a => a.face))) return DEFAULT_ACTIONS.map(a => ({ ...a })); // nooit aangepast
+  const faces = out.map(a => a.face);
+  if (sameSet(faces, LEGACY_DEFAULT_ACTIONS_V1.map(a => a.face)) || sameSet(faces, LEGACY_DEFAULT_ACTIONS_V2.map(a => a.face)))
+    return DEFAULT_ACTIONS.map(a => ({ ...a, ...(a.rounds ? { rounds: a.rounds.slice() } : {}) })); // nooit aangepast
   return out.length ? out : null;
 }
 function cleanJokers(v) {
