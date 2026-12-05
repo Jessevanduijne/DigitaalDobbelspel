@@ -21,7 +21,14 @@ Tests: open http://localhost:8123/tests/. Daar moet **ALLE TESTS GESLAAGD** staa
 
 ## De video op de landingspagina
 
-Zet de video neer als **`assets/video/promo.mp4`**: liggend (16:9), H.264 en het liefst onder de 20 MB. Hij speelt automatisch, zonder geluid en in een lus. Bezoekers kunnen met een knop het geluid aanzetten. Zolang het bestand er niet is, staat er een poster (`assets/img/video-poster.svg`).
+De video staat in **`assets/video/promo.mp4`** (liggend 16:9, H.264). Hij speelt automatisch zonder geluid en herhaalt zich; bezoekers kunnen het geluid aanzetten. De poster (`assets/img/video-poster.jpg`) is een beeld uit de video en staat er even tot de video speelt.
+
+Nieuwe video? Vervang `promo.mp4` en zet de index vooraan, zodat hij direct start:
+
+```bash
+ffmpeg -i nieuwe-video.mp4 -c copy -movflags +faststart assets/video/promo.mp4
+ffmpeg -ss 2.5 -i assets/video/promo.mp4 -frames:v 1 -q:v 4 assets/img/video-poster.jpg
+```
 
 ## Online zetten
 

@@ -40,7 +40,7 @@ export function mountLanding(root, ctx) {
     <section class="l-section" id="video">
       <h2>BEKIJK HOE HET WERKT</h2>
       <div class="video-frame">
-        <video ${reduced() ? '' : 'autoplay'} muted loop playsinline preload="metadata" poster="assets/img/video-poster.svg" aria-label="Video over het digitale dobbelspel">
+        <video ${reduced() ? '' : 'autoplay'} muted loop playsinline preload="metadata" poster="assets/img/video-poster.jpg" aria-label="Video over het digitale dobbelspel">
           <source src="assets/video/promo.mp4" type="video/mp4">
         </video>
         <button class="btn btn-sm btn-ink unmute" data-unmute hidden>🔊 Geluid aan</button>
