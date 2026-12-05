@@ -1,5 +1,5 @@
 // Laden, aanvullen en bewaren van de spelstate in localStorage.
-import { DEFAULT_ACTIONS, DEFAULT_JOKERS } from '../data/defaults.js';
+import { DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LEGACY_SLOT_JOKER_TEXTS } from '../data/defaults.js';
 
 export const STORAGE_KEY = 'dds_state_v1';
 const SCREENS = ['landing', 'setup', 'game'];
@@ -13,7 +13,7 @@ export function defaultState() {
     namedJokers: true,
     round: 1,
     sound: { effects: true, volume: 0.8 },
-    timer: { enabled: false, minutes: 20 },
+    timer: { enabled: false, minutes: 20, hidden: false },
     screen: 'landing',
   };
 }
@@ -51,7 +51,7 @@ function cleanActions(v) {
 }
 function cleanJokers(v) {
   if (!Array.isArray(v)) return null;
-  const out = v.filter(isNonEmptyStr);
+  const out = v.filter(isNonEmptyStr).map(j => LEGACY_SLOT_JOKER_TEXTS.includes(j) ? SLOT_JOKER_TEXT : j);
   return out.length ? out : null;
 }
 
@@ -72,6 +72,7 @@ function merge(raw) {
   }
   if (isObj(raw.timer)) {
     if (typeof raw.timer.enabled === 'boolean') d.timer.enabled = raw.timer.enabled;
+    if (typeof raw.timer.hidden === 'boolean') d.timer.hidden = raw.timer.hidden;
     if (Number.isInteger(raw.timer.minutes) && raw.timer.minutes >= 1 && raw.timer.minutes <= 120) d.timer.minutes = raw.timer.minutes;
   }
   if (SCREENS.includes(raw.screen)) d.screen = raw.screen;

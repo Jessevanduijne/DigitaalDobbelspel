@@ -1,4 +1,4 @@
-import { EXCLAMATIONS, SLOT_JOKER_TEXT } from '../data/defaults.js';
+import { EXCLAMATIONS, SLOT_JOKER_TEXT, LEGACY_SLOT_JOKER_TEXTS } from '../data/defaults.js';
 
 function shuffle(arr, rng) {
   for (let i = arr.length - 1; i > 0; i--) {
@@ -17,7 +17,7 @@ export function createDeck({ jokers, players = [], named = true, rng = Math.rand
   let lastText = null;
 
   function buildRound() {
-    const cards = jokers.map(text => ({ text, kind: text === SLOT_JOKER_TEXT ? 'slot' : 'standard' }));
+    const cards = jokers.map(text => ({ text, kind: text === SLOT_JOKER_TEXT || LEGACY_SLOT_JOKER_TEXTS.includes(text) ? 'slot' : 'standard' }));
     if (named && players.length) {
       const k = Math.min(players.length, Math.floor(jokers.length / 2));
       const chosen = shuffle(players.slice(), rng).slice(0, k);

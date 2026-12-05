@@ -132,3 +132,22 @@ test('recomputeMarks: tweede gebruik van een kleur krijgt band', () => {
   const r = recomputeMarks([{ color: '#a' }, { color: '#b' }, { color: '#a' }, { color: '#a' }]);
   assertEqual(r.map(x => x.mark), [false, false, true, true]);
 });
+
+// ---- feedback 5 december ----
+test('stapel: oude tekst "Draai aan de gokkast!" telt ook als slotmachine', () => {
+  const d = createDeck({ jokers: ['Draai aan de gokkast!'], players: [], named: false, rng: lcg(3) });
+  assertEqual(d.draw().kind, 'slot');
+});
+test('countdown: waarschuwing één keer bij 1 minuut, opnieuw na reset', () => {
+  let t = 0, warned = 0;
+  const c = createCountdown({ seconds: 120, now: () => t, onWarn() { warned++; } });
+  c.start(); t += 30000; c._check(); assertEqual(warned, 0);
+  t += 31000; c._check(); assertEqual(warned, 1);
+  t += 5000; c._check(); assertEqual(warned, 1);
+  c.reset(120); c.start(); t += 61000; c._check(); assertEqual(warned, 2);
+});
+test('countdown: geen waarschuwing als de totale tijd 1 minuut of korter is', () => {
+  let t = 0, warned = 0;
+  const c = createCountdown({ seconds: 60, now: () => t, onWarn() { warned++; } });
+  c.start(); t += 30000; c._check(); assertEqual(warned, 0);
+});

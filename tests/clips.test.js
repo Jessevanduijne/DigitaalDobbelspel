@@ -42,16 +42,56 @@ test('clips: pickNext nooit twee keer hetzelfde', () => {
   assertEqual(pickNext([], null, rng), null);
 });
 
+export function fakeAudioCtx(duration = 18) {
+  const calls = [];
+  const param = name => ({ value: 1, setValueAtTime: (v, t) => calls.push([name + ':set', v, t]), linearRampToValueAtTime: (v, t) => calls.push([name + ':ramp', v, t]), cancelScheduledValues: () => calls.push([name + ':cancel']) });
+  return {
+    currentTime: 100, destination: {}, calls,
+    decodeAudioData: async () => ({ duration }),
+    createBufferSource() { return { buffer: null, connect(n) { return n; }, start: t => calls.push(['start', t]), stop: t => calls.push(['stop', t]), onended: null }; },
+    createGain() { return { gain: param('gain'), connect(n) { return n; } }; },
+  };
+}
+const fakeStore = { available: true, list: async () => [{ id: 1, name: 'a', group: 'both' }], get: async () => new Blob(['a']) };
+
 test('clips: geluid uit speelt niets', async () => {
-  let made = 0;
-  const FakeAudio = function () { made++; this.play = () => Promise.resolve(); this.addEventListener = () => {}; };
-  const fakeStore = { available: true, list: async () => [{ id: 1, name: 'a', group: 'both' }], get: async () => new Blob(['a']) };
-  const player = createClipPlayer(fakeStore, { AudioCtor: FakeAudio });
+  const ac = fakeAudioCtx();
+  const player = createClipPlayer(fakeStore, { getAudioContext: () => ac });
   await player.refresh();
   setEnabled(false);
   await player.playRandom('joker');
   setEnabled(true);
-  assertEqual(made, 0);
+  assertEqual(ac.calls.filter(c => c[0] === 'start').length, 0);
   assertEqual(player.count('joker'), 1);
   assertEqual(player.count('gokkast'), 1);
+});
+
+test('clips: lang fragment speelt 10 seconden en faden dan 3 seconden uit', async () => {
+  const ac = fakeAudioCtx(18);
+  const player = createClipPlayer(fakeStore, { getAudioContext: () => ac });
+  await player.refresh();
+  await player.playRandom('joker');
+  assert(ac.calls.some(c => c[0] === 'start' && c[1] === 100), 'niet gestart');
+  assert(ac.calls.some(c => c[0] === 'gain:set' && Math.abs(c[2] - 110) < 0.01), 'geen fade-start op 10 s');
+  assert(ac.calls.some(c => c[0] === 'gain:ramp' && c[1] < 0.01 && Math.abs(c[2] - 113) < 0.01), 'geen fade naar 0 op 13 s');
+  assert(ac.calls.some(c => c[0] === 'stop' && c[1] >= 113 && c[1] < 113.2), 'niet gestopt na de fade');
+});
+
+test('clips: kort fragment speelt gewoon uit, zonder fade', async () => {
+  const ac = fakeAudioCtx(6);
+  const player = createClipPlayer(fakeStore, { getAudioContext: () => ac });
+  await player.refresh();
+  await player.playRandom('gokkast');
+  assertEqual(ac.calls.filter(c => (c[0] === 'gain:ramp' && c[1] < 0.01) || c[0] === 'stop').length, 0); // fade-in mag, geen fade-out/stop
+});
+
+test('clips: stop() fade rustig weg in plaats van abrupt', async () => {
+  const ac = fakeAudioCtx(18);
+  const player = createClipPlayer(fakeStore, { getAudioContext: () => ac });
+  await player.refresh();
+  await player.playRandom('joker');
+  ac.calls.length = 0;
+  ac.currentTime = 104;
+  player.stop();
+  assert(ac.calls.some(c => c[0] === 'gain:ramp' && c[1] < 0.01 && c[2] > 104.3 && c[2] <= 105.5), 'geen korte fade bij stop');
 });

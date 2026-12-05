@@ -55,6 +55,16 @@ function tone(t, freq, dur, gain, type = 'sine', toFreq) {
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.02);
 }
+function softNote(t, f, dur, g) {
+  [[1, 1, 'sine'], [2, 0.18, 'sine'], [3, 0.05, 'triangle']].forEach(([m, a, type]) => {
+    const o = ctx.createOscillator(), gn = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f * m, t);
+    gn.gain.setValueAtTime(0.0001, t);
+    gn.gain.linearRampToValueAtTime(g * a, t + 0.025);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t + dur / m);
+    o.connect(gn).connect(master); o.start(t); o.stop(t + dur + 0.05);
+  });
+}
 function bell(t, f, g = 0.18) {
   [[1, 1], [2.76, .35], [5.4, .15], [8.9, .06]].forEach(([m, a]) => tone(t, f * m, 1.4 / Math.sqrt(m), g * a));
 }
@@ -75,15 +85,17 @@ export const sfx = {
   }),
   ratchet: safe(() => { const t = ctx.currentTime; noise(t, 0.025, 1800, 5, 0.25); tone(t, 900, 0.02, 0.06, 'square'); }),
   spring: safe(() => { const t = ctx.currentTime; tone(t, 420, 0.25, 0.08, 'triangle', 180); noise(t, 0.12, 5000, 2, 0.06); }),
+  // zachte "ding-dong", als de deurbel op pakjesavond (laag, warm, kort)
   win: safe(() => {
-    const t = ctx.currentTime + 0.05;
-    [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(t + i * 0.11, f, 0.16));
-    bell(t + 0.5, 2093, 0.12); bell(t + 0.5, 1568, 0.1);
+    const t = ctx.currentTime + 0.03;
+    softNote(t, 659.3, 1.1, 0.13);
+    softNote(t + 0.42, 523.3, 1.4, 0.13);
   }),
   shuffle: safe(() => {
     const t = ctx.currentTime;
     for (let i = 0; i < 8; i++) noise(t + i * 0.05 + Math.random() * 0.01, 0.045, 3500 + Math.random() * 1500, 1.2, 0.18);
   }),
   flip: safe(() => { const t = ctx.currentTime; noise(t, 0.09, 2400, 0.8, 0.22); tone(t + 0.07, 2600, 0.03, 0.05, 'triangle'); }),
-  chime: safe(() => { const t = ctx.currentTime + 0.05; [1568, 1318.5, 1046.5].forEach((f, i) => bell(t + i * 0.28, f, 0.2)); }),
+  chime: safe(() => { const t = ctx.currentTime + 0.05; [784, 659.3, 523.3].forEach((f, i) => softNote(t + i * 0.38, f, 1.3, 0.13)); }),
+  warn: safe(() => { const t = ctx.currentTime + 0.03; softNote(t, 587.3, 0.7, 0.11); softNote(t + 0.25, 587.3, 0.9, 0.11); }),
 };
