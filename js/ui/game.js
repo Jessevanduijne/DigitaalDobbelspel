@@ -1,5 +1,6 @@
 import { ROUNDS } from '../data/defaults.js';
-import { setEnabled, isEnabled, unlock } from '../core/sound.js';
+import { setEnabled, isEnabled, unlock, sfx } from '../core/sound.js';
+import { celebrate } from './fx.js';
 import { dieSvg } from './dice.js';
 import { logoMarkHTML } from './logo.js';
 import { openStage } from './stage.js';
@@ -71,7 +72,8 @@ export function mountGame(root, ctx) {
             ? `<li><button class="g-rule hl" data-special="${k === 0 ? 'joker' : 'slot'}" ${ctx.busy ? 'disabled' : ''}>${die}<span>${esc(txt)}</span><span class="go" aria-hidden="true">›</span></button></li>`
             : `<li><div class="g-rule">${die}<span>${esc(txt)}</span></div></li>`;
         }).join('')}
-      </ol>`;
+      </ol>
+      ${r.ending ? `<div class="g-ending"><p><span aria-hidden="true">🏁</span> <b>Afsluiting:</b> ${esc(r.ending)}</p><button class="btn btn-sm" data-finish>Spel afronden</button></div>` : ''}`;
   }
 
   function setBusy(b) {
@@ -91,9 +93,26 @@ export function mountGame(root, ctx) {
       }
       return;
     }
+    if (e.target.closest('[data-finish]') && !ctx.busy) { finishGame(); return; }
     const sp = e.target.closest('[data-special]');
     if (sp && !ctx.busy) sp.dataset.special === 'slot' ? ctx.openSlot() : ctx.openJoker?.();
   });
+
+  // ---------- einde van het spel ----------
+  function finishGame() {
+    unlock();
+    const card = document.createElement('div');
+    card.className = 'finish-card paper';
+    card.innerHTML = `<div class="finish-flag" aria-hidden="true">🏁</div>
+      <h2>EINDE VAN HET SPEL</h2>
+      <p class="finish-rule">${esc(ROUNDS[2].ending)}</p>
+      <p class="finish-sub serif-i">Daarna mag iedereen zijn cadeaus houden. Fijne pakjesavond!</p>
+      <button class="btn" data-finish-ok>Klaar</button>`;
+    const close = openStage(card, { label: 'Einde van het spel', closeText: 'Terug naar de doos' });
+    closers.add(close);
+    card.querySelector('[data-finish-ok]').addEventListener('click', () => close());
+    sfx.win(); celebrate({ count: 90 });
+  }
 
   // ---------- Sint Slots ----------
   ctx.openSlot = () => {
