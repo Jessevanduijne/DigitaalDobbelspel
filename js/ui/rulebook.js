@@ -1,7 +1,7 @@
 // Het spelregelboekje: instellingen uit de doos.
 import { DEFAULT_ACTIONS, DEFAULT_JOKERS } from '../data/defaults.js';
 import { setEnabled, isEnabled, setVolume, getVolume, unlock } from '../core/sound.js';
-import { groupFiles } from '../core/clips.js';
+import { groupFiles, filterNewFiles } from '../core/clips.js';
 import { openStage } from './stage.js';
 import { pawnSvg } from './pawn.js';
 
@@ -146,13 +146,17 @@ export function openRulebook(ctx, startTab = 'spelers') {
       const files = [...e.target.files];
       e.target.value = '';
       if (!ctx.clipStore?.available) { msg('Dit apparaat kan geen geluidjes bewaren.'); return; }
-      const g = groupFiles(files.map(f => ({ name: f.name, relPath: f.webkitRelativePath || '', file: f })));
-      const all = [...g.joker.map(f => [f, 'joker']), ...g.gokkast.map(f => [f, 'gokkast']), ...g.both.map(f => [f, 'both'])];
-      if (!all.length) { msg('Geen geluidsbestanden gevonden (mp3, wav, m4a, aac of ogg).'); return; }
-      msg(`Bezig met ${all.length} geluidje${all.length === 1 ? '' : 's'} bewaren…`);
-      for (const [f, group] of all) await ctx.clipStore.add(f.file, f.name, group);
+      const g = groupFiles(files.map(f => ({ name: f.name, size: f.size, relPath: f.webkitRelativePath || '', file: f })));
+      const found = [...g.joker.map(f => ({ ...f, group: 'joker' })), ...g.gokkast.map(f => ({ ...f, group: 'gokkast' })), ...g.both.map(f => ({ ...f, group: 'both' }))];
+      if (!found.length) { msg('Geen geluidsbestanden gevonden (mp3, wav, m4a, aac of ogg).'); return; }
+      const fresh = filterNewFiles(found, await ctx.clipStore.list());
+      const skipped = found.length - fresh.length;
+      const nl = n => `${n} geluidje${n === 1 ? '' : 's'}`;
+      if (!fresh.length) { msg(`Deze ${nl(found.length)} stonden er al. Niets toegevoegd.`); return; }
+      msg(`Bezig met ${nl(fresh.length)} bewaren…`);
+      for (const f of fresh) await ctx.clipStore.add(f.file, f.name, f.group);
       await ctx.clips.refresh();
-      msg(`${all.length} geluidje${all.length === 1 ? '' : 's'} toegevoegd.`);
+      msg(`${nl(fresh.length)} toegevoegd.` + (skipped ? ` ${nl(skipped)} stond${skipped === 1 ? '' : 'en'} er al.` : ''));
       renderClips();
     };
     page.querySelector('[data-pick-dir]')?.addEventListener('change', onPick);

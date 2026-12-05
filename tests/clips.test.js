@@ -101,3 +101,18 @@ test('clips: stop() fade rustig weg in plaats van abrupt', async () => {
   player.stop();
   assert(ac.calls.some(c => c[0] === 'gain:ramp' && c[1] < 0.01 && c[2] > 104.3 && c[2] <= 105.5), 'geen korte fade bij stop');
 });
+
+// ---- geen dubbele geluidjes bij opnieuw kiezen ----
+import { filterNewFiles } from '../js/core/clips.js';
+test('clips: opnieuw dezelfde map kiezen voegt alleen nieuwe toe (naam + grootte)', () => {
+  const existing = [{ name: 'a.mp3', size: 400 }, { name: 'b.mp3', size: 500 }];
+  const picked = [{ name: 'a.mp3', size: 400 }, { name: 'b.mp3', size: 999 }, { name: 'c.mp3', size: 300 }, { name: 'c.mp3', size: 300 }];
+  assertEqual(filterNewFiles(picked, existing).map(f => `${f.name}:${f.size}`), ['b.mp3:999', 'c.mp3:300']);
+});
+test('clips: opslag geeft ook de grootte terug', async () => {
+  const store = createClipStore('dds_clips_size_' + Date.now());
+  await store.add(new Blob(['abc'], { type: 'audio/wav' }), 'a.wav', 'both');
+  const list = await store.list();
+  assertEqual(list[0].size, 3);
+  await store.destroy();
+});
