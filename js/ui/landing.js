@@ -11,6 +11,7 @@ function ruleCardHTML(round, i) {
     <h3>RONDE ${i + 1}</h3>
     <div class="rt">${round.title}</div>
     ${round.rules.map((r, k) => `<div class="rule ${k === 0 || k === 5 ? 'hl' : ''}">${dieSvg(k + 1, { pip: k === 0 || k === 5 ? '#b8302a' : '#2b2118' })}<span>${r}</span></div>`).join('')}
+    ${round.ending ? `<div class="rule ending"><span aria-hidden="true">🏁</span><span><b>Afsluiting:</b> ${round.ending}</span></div>` : ''}
   </article>`;
 }
 

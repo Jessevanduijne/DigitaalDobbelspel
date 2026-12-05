@@ -17,7 +17,7 @@ export const ROUNDS = [
     rules: [
       'Trek een jokerkaart',
       'Gooi nog een keer',
-      'Pak een van je eigen cadeaus uit',
+      'Pak een van je eigen cadeaus uit. Niets meer ingepakt? Wijs iemand aan die mag uitpakken.',
       'Iedereen geeft een cadeau door naar rechts',
       'Wijs iemand aan die een cadeau mag uitpakken',
       'Sint Slots',
@@ -25,6 +25,7 @@ export const ROUNDS = [
   },
   {
     title: 'Tot de tijd op is of de tafel stopt',
+    ending: 'Wie niets heeft, krijgt een cadeau van degene met de meeste.',
     rules: [
       'Trek een jokerkaart',
       'Alle cadeaus gaan naar links of rechts. Jij bepaalt!',
@@ -43,8 +44,8 @@ export const DEFAULT_ACTIONS = [
   { face: 'geeft een cadeau aan' },
   { face: 'wisselt van plek met' },
   { face: 'slaat een beurt over', sub: 'samen met', verb: 'slaat een beurt over samen met' },
-  { face: 'geeft alle cadeaus aan' },
-  { face: 'krijgt alle cadeaus van' },
+  { face: 'geeft twee cadeaus aan' },
+  { face: 'krijgt twee cadeaus van' },
 ];
 
 export const SLOT_JOKER_TEXT = 'Sint Slots!';
@@ -68,7 +69,14 @@ export const DEFAULT_JOKERS = [
   'Overtuig de rest dat je een bepaald cadeau echt nodig hebt. Niet overtuigd? Geen cadeau.',
   'Wissel van plek met iemand naar keuze. De cadeaus blijven liggen.',
   'Je krijgt van allebei je buren een cadeau!',
+  'Jackpot! Je krijgt alle cadeaus van iemand naar keuze.',
 ];
+
+// Standaardlijsten van vóór 5 december. Een bewaard spel dat precies deze lijst heeft
+// (dus nooit zelf aangepast), krijgt automatisch de nieuwe standaard.
+export const LEGACY_DEFAULT_JOKERS_V1 = DEFAULT_JOKERS.filter(j => !j.startsWith('Jackpot!'));
+export const LEGACY_DEFAULT_ACTIONS_V1 = DEFAULT_ACTIONS.map(a => ({ ...a,
+  face: a.face === 'geeft twee cadeaus aan' ? 'geeft alle cadeaus aan' : a.face === 'krijgt twee cadeaus van' ? 'krijgt alle cadeaus van' : a.face }));
 
 export const EXCLAMATIONS = ['Hoera!', 'Jippie!', 'Wow!', 'Leuk!', 'Yes!'];
 

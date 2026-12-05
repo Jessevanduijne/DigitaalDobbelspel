@@ -81,3 +81,5 @@
   .l-top nav { display: none; }
   .l-hero .deco { display: none; }
 }
+.rule.ending { background: #f6ead0; border-radius: 6px; padding: 8px; border-top: 0; margin-top: 4px; }
+.rule.ending b { color: var(--red); }

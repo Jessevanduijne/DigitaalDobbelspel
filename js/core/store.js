@@ -1,5 +1,7 @@
 // Laden, aanvullen en bewaren van de spelstate in localStorage.
-import { DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LEGACY_SLOT_JOKER_TEXTS } from '../data/defaults.js';
+import { DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LEGACY_SLOT_JOKER_TEXTS, LEGACY_DEFAULT_JOKERS_V1, LEGACY_DEFAULT_ACTIONS_V1 } from '../data/defaults.js';
+
+const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 
 export const STORAGE_KEY = 'dds_state_v1';
 const SCREENS = ['landing', 'setup', 'game'];
@@ -47,11 +49,13 @@ function cleanActions(v) {
     if (isNonEmptyStr(a.verb)) o.verb = a.verb;
     return o;
   });
+  if (sameSet(out.map(a => a.face), LEGACY_DEFAULT_ACTIONS_V1.map(a => a.face))) return DEFAULT_ACTIONS.map(a => ({ ...a })); // nooit aangepast
   return out.length ? out : null;
 }
 function cleanJokers(v) {
   if (!Array.isArray(v)) return null;
   const out = v.filter(isNonEmptyStr).map(j => LEGACY_SLOT_JOKER_TEXTS.includes(j) ? SLOT_JOKER_TEXT : j);
+  if (sameSet(out, LEGACY_DEFAULT_JOKERS_V1)) return DEFAULT_JOKERS.slice(); // nooit aangepast: nieuwe standaard
   return out.length ? out : null;
 }
 

@@ -1,5 +1,6 @@
 import { test, assertEqual } from './harness.js';
 import { defaultState, loadState, saveState, STORAGE_KEY } from '../js/core/store.js';
+import { DEFAULT_JOKERS, DEFAULT_ACTIONS } from '../js/data/defaults.js';
 
 function fake(init = {}) {
   const data = { ...init };
@@ -29,7 +30,7 @@ test('store: ongeldige waarden hersteld', () => {
   const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, round: 7, actions: [], jokers: 'x', players: [{ foo: 1 }, { name: 'Sam' }] }) }));
   assertEqual(st.round, 1);
   assertEqual(st.actions.length, 8);
-  assertEqual(st.jokers.length, 16);
+  assertEqual(st.jokers.length, DEFAULT_JOKERS.length);
   assertEqual(st.players.map(p => p.name), ['Sam']);
 });
 test('store: opslaan en laden geeft hetzelfde', () => {
@@ -50,4 +51,26 @@ test('store: oude slotmachine-jokertekst wordt omgezet', () => {
 test('store: ook de tussentijdse naam "Sint Slotmachine!" wordt omgezet', () => {
   const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, jokers: ['Sint Slotmachine!'] }) }));
   assertEqual(st.jokers, ['Sint Slots!']);
+});
+
+// de standaardlijst van vóór 5 december (16 jokers, slotmachinekaart nog met de oude naam)
+const OLD_JOKERS = DEFAULT_JOKERS.filter(j => !j.startsWith('Jackpot!')).map(j => j === 'Sint Slots!' ? 'Draai aan de gokkast!' : j);
+const OLD_ACTIONS = DEFAULT_ACTIONS.map(a => ({ ...a, face: a.face.replace('geeft twee cadeaus aan', 'geeft alle cadeaus aan').replace('krijgt twee cadeaus van', 'krijgt alle cadeaus van') }));
+test('store: nooit aangepaste (oude standaard)jokers worden de nieuwe standaard', () => {
+  const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, jokers: OLD_JOKERS }) }));
+  assertEqual(st.jokers, DEFAULT_JOKERS);
+});
+test('store: zelf aangepaste jokers blijven staan (ook als je er alleen een paar weghaalde)', () => {
+  const kort = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, jokers: OLD_JOKERS.slice(0, 5) }) }));
+  assertEqual(kort.jokers.length, 5);
+  const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, jokers: ['Mijn eigen joker!', 'Tornado! Alle cadeaus schuiven drie plekken naar links.'] }) }));
+  assertEqual(st.jokers, ['Mijn eigen joker!', 'Tornado! Alle cadeaus schuiven drie plekken naar links.']);
+});
+test('store: nooit aangepaste (oude standaard)acties worden de nieuwe standaard', () => {
+  const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, actions: OLD_ACTIONS }) }));
+  assertEqual(st.actions, DEFAULT_ACTIONS);
+});
+test('store: zelf aangepaste acties blijven staan', () => {
+  const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, actions: [{ face: 'danst met' }] }) }));
+  assertEqual(st.actions, [{ face: 'danst met' }]);
 });

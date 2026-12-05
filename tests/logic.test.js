@@ -40,13 +40,15 @@ test('kleuren: bestaande kleur blijft, nieuwe krijgt eerste vrije', () => {
 test('newPlayerId is uniek', () => { const s = new Set(Array.from({ length: 200 }, newPlayerId)); assertEqual(s.size, 200); });
 
 // ---- jokerstapel ----
-test('stapel: 16 jokers + 6 spelers = 22 kaarten per schudronde', () =>
-  assertEqual(createDeck({ jokers: DEFAULT_JOKERS, players: mkPlayers(6), named: true, rng: lcg(1) }).remaining(), 22));
+test('stapel: alle jokers + 6 spelers met naam per schudronde', () =>
+  assertEqual(createDeck({ jokers: DEFAULT_JOKERS, players: mkPlayers(6), named: true, rng: lcg(1) }).remaining(), DEFAULT_JOKERS.length + 6));
 test('stapel: 20 spelers → max 8 namen (een derde)', () => {
   const d = createDeck({ jokers: DEFAULT_JOKERS, players: mkPlayers(20), named: true, rng: lcg(2) });
-  assertEqual(d.remaining(), 24);
-  const cards = Array.from({ length: 24 }, () => d.draw());
-  assertEqual(cards.filter(c => c.kind === 'named').length, 8);
+  const cap = Math.floor(DEFAULT_JOKERS.length / 2);
+  assertEqual(d.remaining(), DEFAULT_JOKERS.length + cap);
+  const cards = Array.from({ length: DEFAULT_JOKERS.length + cap }, () => d.draw());
+  assertEqual(cards.filter(c => c.kind === 'named').length, cap);
+  assert(cap / (DEFAULT_JOKERS.length + cap) <= 1 / 3);
 });
 test('stapel: named uit → alleen standaard/slot', () => {
   const d = createDeck({ jokers: DEFAULT_JOKERS, players: mkPlayers(6), named: false, rng: lcg(3) });
@@ -55,8 +57,9 @@ test('stapel: named uit → alleen standaard/slot', () => {
 });
 test('stapel: binnen een schudronde geen dubbele kaarten', () => {
   const d = createDeck({ jokers: DEFAULT_JOKERS, players: mkPlayers(6), named: true, rng: lcg(4) });
-  const texts = Array.from({ length: 22 }, () => d.draw().text);
-  assertEqual(new Set(texts).size, 22);
+  const n = DEFAULT_JOKERS.length + 6;
+  const texts = Array.from({ length: n }, () => d.draw().text);
+  assertEqual(new Set(texts).size, n);
 });
 test('stapel: nooit twee keer dezelfde kaart achter elkaar (ook over schudgrens)', () => {
   for (let seed = 1; seed < 30; seed++) {
@@ -67,7 +70,7 @@ test('stapel: nooit twee keer dezelfde kaart achter elkaar (ook over schudgrens)
 });
 test('stapel: gokkastjoker heeft kind slot', () => {
   const d = createDeck({ jokers: DEFAULT_JOKERS, players: [], named: true, rng: lcg(5) });
-  const cards = Array.from({ length: 16 }, () => d.draw());
+  const cards = Array.from({ length: DEFAULT_JOKERS.length }, () => d.draw());
   const slot = cards.filter(c => c.kind === 'slot');
   assertEqual(slot.length, 1); assertEqual(slot[0].text, SLOT_JOKER_TEXT);
 });
