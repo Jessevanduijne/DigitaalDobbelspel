@@ -110,3 +110,13 @@ test('store: standaardjokers van 5 december (17) en standaardacties met rondes (
   assertEqual(st.jokers, DEFAULT_JOKERS);
   assertEqual(st.actions, DEFAULT_ACTIONS);
 });
+
+test('store: thema standaard sint, onbekend of nog niet beschikbaar thema wordt sint', () => {
+  assertEqual(defaultState().theme, 'sint');
+  assertEqual(loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, theme: 'piraten' }) })).theme, 'sint');
+  assertEqual(loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, theme: 'kerst' }) })).theme, 'sint');
+  assertEqual(loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, theme: 'sint' }) })).theme, 'sint');
+});
+test('resetState: thema blijft staan', () => {
+  const st = { ...defaultState(), theme: 'sint' }; resetState(st); assertEqual(st.theme, 'sint');
+});

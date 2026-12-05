@@ -1,5 +1,5 @@
 import { test, assert, assertEqual } from './harness.js';
-import { ROUNDS, DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LIMITS, PAWN_COLORS, EXCLAMATIONS } from '../js/data/defaults.js';
+import { ROUNDS, DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LIMITS, PAWN_COLORS, EXCLAMATIONS, THEMES, INFO_JOKER } from '../js/data/defaults.js';
 
 test('drie rondes met elk zes regels', () => {
   assertEqual(ROUNDS.length, 3);
@@ -50,4 +50,16 @@ test('jokers: vijf steel-jokers, de oude "je krijgt het grootste/kleinste" zijn 
 test('Sint Slots: "steelt het favoriete cadeau van" alleen in ronde 3', () => {
   const a = DEFAULT_ACTIONS.find(x => x.face === 'steelt het favoriete cadeau van');
   assertEqual(a.rounds, [3]); assertEqual(a.sub, 'het cadeau waar die het blijst mee is');
+});
+
+// ---- thema's ----
+test('themas: Sinterklaas beschikbaar, Kerst en Algemeen binnenkort', () => {
+  assertEqual(THEMES.map(t => t.id), ['sint', 'kerst', 'algemeen']);
+  assertEqual(THEMES.map(t => t.available), [true, false, false]);
+  assertEqual(THEMES.map(t => t.name), ['Sinterklaas', 'Kerst', 'Algemeen']);
+});
+// ---- infobordje joker ----
+test('infobordje joker: één korte regel over steel-jokers, geen dubbele stapel-regel', () => {
+  assert(INFO_JOKER.includes('Steel-joker: ligt het cadeau nog op de stapel? Pak het daar, anders steel je het.'));
+  assert(!INFO_JOKER.some(i => i.startsWith('Stapel leeg?')));
 });

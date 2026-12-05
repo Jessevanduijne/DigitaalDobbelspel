@@ -1,5 +1,5 @@
 // Laden, aanvullen en bewaren van de spelstate in localStorage.
-import { DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LEGACY_SLOT_JOKER_TEXTS, LEGACY_DEFAULT_JOKERS_V1, LEGACY_DEFAULT_JOKERS_V2, LEGACY_DEFAULT_ACTIONS_V1, LEGACY_DEFAULT_ACTIONS_V2, LEGACY_DEFAULT_ACTIONS_V3 } from '../data/defaults.js';
+import { THEMES, DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LEGACY_SLOT_JOKER_TEXTS, LEGACY_DEFAULT_JOKERS_V1, LEGACY_DEFAULT_JOKERS_V2, LEGACY_DEFAULT_ACTIONS_V1, LEGACY_DEFAULT_ACTIONS_V2, LEGACY_DEFAULT_ACTIONS_V3 } from '../data/defaults.js';
 
 const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 
@@ -17,6 +17,7 @@ export function defaultState() {
     sound: { effects: true, volume: 0.8 },
     timer: { enabled: false, minutes: 20, hidden: false },
     screen: 'landing',
+    theme: 'sint',
   };
 }
 
@@ -24,8 +25,9 @@ export function defaultState() {
 export function resetState(state) {
   const fresh = defaultState();
   const sound = { ...state.sound };
+  const theme = state.theme || fresh.theme;
   for (const k of Object.keys(state)) delete state[k];
-  Object.assign(state, fresh, { sound, screen: 'setup' });
+  Object.assign(state, fresh, { sound, theme, screen: 'setup' });
   return state;
 }
 
@@ -95,6 +97,7 @@ function merge(raw) {
     if (Number.isInteger(raw.timer.minutes) && raw.timer.minutes >= 1 && raw.timer.minutes <= 120) d.timer.minutes = raw.timer.minutes;
   }
   if (SCREENS.includes(raw.screen)) d.screen = raw.screen;
+  if (THEMES.some(t => t.id === raw.theme && t.available)) d.theme = raw.theme;
   return d;
 }
 

@@ -1,4 +1,6 @@
-import { PAWN_COLORS, LIMITS } from '../data/defaults.js';
+import { PAWN_COLORS, LIMITS, THEMES } from '../data/defaults.js';
+import { THEME_ICONS } from './icons.js';
+import { showBanner as notify } from './banner.js';
 import { validatePlayers, newPlayerId } from '../core/players.js';
 import { unlock, sfx } from '../core/sound.js';
 import { pawnSvg } from './pawn.js';
@@ -37,7 +39,10 @@ export function mountSetup(root, ctx) {
     </header>
     <div class="s-main">
       <h1 class="s-title">ZET HET SPEL KLAAR</h1>
-      <p class="s-sub serif-i">Geef iedere speler een pion. Tik op een pion om een andere kleur te kiezen.</p>
+      <h2 class="s-step"><span>1</span> Kies een thema</h2>
+      <div class="theme-row" role="group" aria-label="Thema" data-themes></div>
+      <h2 class="s-step"><span>2</span> Geef iedere speler een pion</h2>
+      <p class="s-sub serif-i">Tik op een pion om een andere kleur te kiezen.</p>
       <div class="s-banner card-panel" data-banner hidden></div>
       <div class="tray" data-tray></div>
       <div class="s-options">
@@ -168,6 +173,24 @@ export function mountSetup(root, ctx) {
     ctx.save();
     ctx.showScreen('game');
   };
+
+  // ---------- thema ----------
+  const themeRow = root.querySelector('[data-themes]');
+  function renderThemes() {
+    themeRow.innerHTML = THEMES.map(t => {
+      const on = state.theme === t.id;
+      return `<button class="theme-card ${on ? 'on' : ''} ${t.available ? '' : 'soon'}" data-theme="${t.id}" aria-pressed="${on}" ${t.available ? '' : 'aria-disabled="true"'}>
+        ${THEME_ICONS[t.id] || ''}<b>${t.name}</b>${t.available ? (on ? '<span class="theme-tag">Gekozen</span>' : '') : '<span class="theme-tag soon">Binnenkort</span>'}
+      </button>`;
+    }).join('');
+  }
+  themeRow.addEventListener('click', e => {
+    const btn = e.target.closest('[data-theme]'); if (!btn) return;
+    const t = THEMES.find(x => x.id === btn.dataset.theme);
+    if (!t.available) { notify(`🎁 Het thema ${t.name} komt binnenkort!`); return; }
+    state.theme = t.id; ctx.save(); renderThemes();
+  });
+  renderThemes();
 
   renderBanner();
   render();

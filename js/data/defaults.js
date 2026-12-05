@@ -112,7 +112,14 @@ export const INFO_SLOT = [
 export const INFO_JOKER = [
   '"Jij" is degene die de joker trok.',
   'Stelen: je kiest zelf welk cadeau, tenzij de kaart iets anders zegt.',
-  'Stapel leeg? Dan pak je het cadeau van iemand anders.',
+  'Steel-joker: ligt het cadeau nog op de stapel? Pak het daar, anders steel je het.',
   'Wisselen van plek: de cadeaus blijven liggen.',
   'Twijfel over het grootste, duurste of zachtste cadeau? De groep beslist samen.',
+];
+
+// Thema's. Alleen Sinterklaas is nu uitgewerkt; de rest volgt later.
+export const THEMES = [
+  { id: 'sint', name: 'Sinterklaas', available: true },
+  { id: 'kerst', name: 'Kerst', available: false },
+  { id: 'algemeen', name: 'Algemeen', available: false },
 ];

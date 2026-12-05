@@ -29,8 +29,8 @@ export function mountLanding(root, ctx) {
       <span class="deco" style="right:7%;top:58%;width:64px;height:64px;transform:rotate(16deg)">${dieSvg(6, { label: false })}</span>
       <span class="deco" style="left:6%;top:18%;width:48px;height:48px;transform:rotate(-14deg)">${dieSvg(1, { pip: '#b8302a', label: false })}</span>
       <div class="box-wrap">${logoLidHTML()}</div>
-      <h1 class="tagline">Het Sinterklaas-dobbelspel voor de hele familie</h1>
-      <p class="lead">Jullie gooien zelf met een echte dobbelsteen. De digitale spellendoos doet de rest: de spelregels, de Sint Slots en een stapel jokerkaarten.</p>
+      <h1 class="tagline">Het dobbelspel vol cadeaus, voor de hele familie</h1>
+      <p class="lead">Jullie gooien zelf met een echte dobbelsteen. De digitale spellendoos doet de rest: de spelregels, een gokkast en een stapel jokerkaarten. Kies je thema: Sinterklaas, en straks ook Kerst of gewoon gezellig.</p>
       <div class="cta-row">
         <button class="btn btn-lg" data-open>Open de doos</button>
         <a class="btn btn-lg btn-ghost" href="#zo-werkt-het">Hoe werkt het?</a>
@@ -59,7 +59,7 @@ export function mountLanding(root, ctx) {
           <h3>OPEN DE DOOS</h3><p>Zet het scherm midden op tafel en geef iedere speler een pion met een naam.</p></div>
         <div class="step-card card-panel"><span class="num">3</span>
           <div class="ill">${dieSvg(1, { pip: '#b8302a', label: false })}${dieSvg(6, { pip: '#b8302a', label: false })}</div>
-          <h3>GOOI OM DE BEURT</h3><p>De spelregelkaart zegt wat je doet. Gooi je een 1? Trek een joker. Een 6? Trek aan de hendel van de Sint Slots!</p></div>
+          <h3>GOOI OM DE BEURT</h3><p>De spelregelkaart zegt wat je doet. Gooi je een 1? Trek een joker. Een 6? Trek aan de hendel van de gokkast!</p></div>
       </div>
     </section>
 
@@ -80,10 +80,10 @@ export function mountLanding(root, ctx) {
     </section>
 
     <section class="l-section l-final">
-      <h2>KLAAR VOOR PAKJESAVOND?</h2>
+      <h2>KLAAR OM TE SPELEN?</h2>
       <button class="btn btn-lg" data-open>Open de doos</button>
     </section>
-    <footer class="l-foot">digitaaldobbelspel.nl · gemaakt voor pakjesavond</footer>
+    <footer class="l-foot">digitaaldobbelspel.nl · gemaakt voor gezellige avonden</footer>
   </div>`;
 
   const hero = root.querySelector('.l-hero');
