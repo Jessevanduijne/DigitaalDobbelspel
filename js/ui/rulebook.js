@@ -1,18 +1,13 @@
 // Het spelregelboekje: instellingen uit de doos.
 import { DEFAULT_ACTIONS, DEFAULT_JOKERS } from '../data/defaults.js';
 import { setEnabled, isEnabled, setVolume, getVolume, unlock } from '../core/sound.js';
-import { groupFiles, filterNewFiles } from '../core/clips.js';
+import { clipPickerButtonsHTML, wireClipPicker, clipResultText } from './clip-picker.js';
 import { openStage } from './stage.js';
 import { pawnSvg } from './pawn.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const TABS = [['spelers', 'Spelers'], ['gokkast', 'Sint Slots'], ['jokers', 'Jokers'], ['geluid', 'Geluid'], ['zandloper', 'Zandloper'], ['reset', 'Spel']];
 const GROUP_LABEL = { joker: 'Joker', gokkast: 'Gokkast', both: 'Allebei' };
-
-function isIOS() {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-}
-const supportsDir = () => !isIOS() && 'webkitdirectory' in document.createElement('input');
 
 export function openRulebook(ctx, startTab = 'spelers') {
   const { state } = ctx;
@@ -151,42 +146,23 @@ export function openRulebook(ctx, startTab = 'spelers') {
 
   // ---------- Geluid ----------
   function pageSound() {
-    const dir = supportsDir();
     page.innerHTML = `
       <h3>Geluid</h3>
       <label class="switch rb-switch"><input type="checkbox" data-effects ${isEnabled() ? 'checked' : ''}> Geluid aan</label>
       <label class="rb-volume">Volume <input type="range" min="0" max="1" step="0.05" value="${getVolume()}" data-volume></label>
       <h3 class="rb-sub-h">Eigen geluidjes</h3>
       <p class="rb-hint">Speel je eigen geluidsfragmenten af bij de Sint Slots en de jokers. Kies een map: zitten er mapjes <b>joker</b> en <b>gokkast</b> in, dan worden die apart gebruikt. Losse bestanden klinken bij allebei. (mp3, wav, m4a, aac of ogg)</p>
-      <div class="rb-btns">
-        ${dir ? '<label class="btn btn-sm">📁 Kies een map met geluidjes<input type="file" webkitdirectory multiple hidden data-pick-dir></label>' : ''}
-        <label class="btn btn-sm ${dir ? 'btn-ghost on-cream' : ''}">🎵 Kies bestanden<input type="file" multiple accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" hidden data-pick-files></label>
-      </div>
+      <div class="rb-btns">${clipPickerButtonsHTML()}</div>
       <p class="rb-msg" data-msg role="status"></p>
       <div class="rb-clips" data-clips></div>
       <p class="rb-hint small">De geluidjes blijven alleen op dit apparaat bewaard. Ze worden niet geüpload.</p>`;
     page.querySelector('[data-effects]').onchange = e => { unlock(); setEnabled(e.target.checked); state.sound.effects = e.target.checked; changed(); };
     page.querySelector('[data-volume]').oninput = e => { setVolume(+e.target.value); state.sound.volume = +e.target.value; };
     page.querySelector('[data-volume]').onchange = () => ctx.save();
-    const onPick = async e => {
-      const files = [...e.target.files];
-      e.target.value = '';
-      if (!ctx.clipStore?.available) { msg('Dit apparaat kan geen geluidjes bewaren.'); return; }
-      const g = groupFiles(files.map(f => ({ name: f.name, size: f.size, relPath: f.webkitRelativePath || '', file: f })));
-      const found = [...g.joker.map(f => ({ ...f, group: 'joker' })), ...g.gokkast.map(f => ({ ...f, group: 'gokkast' })), ...g.both.map(f => ({ ...f, group: 'both' }))];
-      if (!found.length) { msg('Geen geluidsbestanden gevonden (mp3, wav, m4a, aac of ogg).'); return; }
-      const fresh = filterNewFiles(found, await ctx.clipStore.list());
-      const skipped = found.length - fresh.length;
-      const nl = n => `${n} geluidje${n === 1 ? '' : 's'}`;
-      if (!fresh.length) { msg(`Deze ${nl(found.length)} stonden er al. Niets toegevoegd.`); return; }
-      msg(`Bezig met ${nl(fresh.length)} bewaren…`);
-      for (const f of fresh) await ctx.clipStore.add(f.file, f.name, f.group);
-      await ctx.clips.refresh();
-      msg(`${nl(fresh.length)} toegevoegd.` + (skipped ? ` ${nl(skipped)} stond${skipped === 1 ? '' : 'en'} er al.` : ''));
-      renderClips();
-    };
-    page.querySelector('[data-pick-dir]')?.addEventListener('change', onPick);
-    page.querySelector('[data-pick-files]').addEventListener('change', onPick);
+    wireClipPicker(page, ctx, {
+      onBusy: n => msg(`Bezig met ${n} bestand${n === 1 ? '' : 'en'} bekijken…`),
+      onDone: r => { msg(clipResultText(r)); renderClips(); },
+    });
     renderClips();
   }
 

@@ -69,3 +69,12 @@
 .theme-tag { font-family: var(--f-display); font-size: 10px; letter-spacing: 1px; padding: 3px 8px; border-radius: 999px; background: var(--red); color: var(--cream-l); }
 .theme-tag.soon { background: #8a7350; }
 @media (max-width: 480px) { .theme-card { font-size: 13px; padding: 12px 6px; } .theme-card svg { width: 34px; height: 41px; } }
+
+/* stap 3: muziek */
+.s-step small { font-family: var(--f-body); font-size: 13px; letter-spacing: 0; opacity: .75; font-weight: 700; }
+.s-music { width: min(640px, 100%); margin-top: 14px; padding: 22px 26px 18px; color: var(--ink); text-align: center; }
+.s-music p { line-height: 1.45; }
+.s-music-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.s-music-btns label.btn { cursor: pointer; }
+.s-music-status { min-height: 22px; margin-top: 10px; font-weight: 900; color: var(--red); }
+.s-music-note { font-size: 14px; color: var(--ink-soft); margin-top: 4px; }

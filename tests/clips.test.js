@@ -116,3 +116,21 @@ test('clips: opslag geeft ook de grootte terug', async () => {
   assertEqual(list[0].size, 3);
   await store.destroy();
 });
+
+// ---- gedeelde muziekkiezer (klaarzetten + spelregelboekje) ----
+import { addClipFiles } from '../js/ui/clip-picker.js';
+test('addClipFiles: voegt audio toe met de juiste groep, slaat dubbele en andere bestanden over', async () => {
+  const saved = [];
+  const store = { available: true, list: async () => [{ id: 1, name: 'oud.mp3', size: 10, group: 'both' }, ...saved], add: async (blob, name, group) => { saved.push({ id: saved.length + 2, name, size: blob.size, group }); } };
+  let refreshed = 0;
+  const ctx = { clipStore: store, clips: { refresh: async () => { refreshed++; return []; } } };
+  const mk = (name, size, rel = '') => { const f = new File([new Uint8Array(size)], name); Object.defineProperty(f, 'webkitRelativePath', { value: rel }); return f; };
+  const r = await addClipFiles([mk('oud.mp3', 10, 'Muziek/oud.mp3'), mk('a.mp3', 5, 'Muziek/joker/a.mp3'), mk('b.wav', 6, 'Muziek/b.wav'), mk('lees.txt', 3, 'Muziek/lees.txt')], ctx);
+  assertEqual(r, { found: 3, added: 2, skipped: 1 });
+  assertEqual(saved.map(c => `${c.name}:${c.group}`), ['a.mp3:joker', 'b.wav:both']);
+  assertEqual(refreshed, 1);
+});
+test('addClipFiles: geen opslag beschikbaar → niets toegevoegd, geen fout', async () => {
+  const r = await addClipFiles([new File([new Uint8Array(4)], 'x.mp3')], { clipStore: { available: false } });
+  assertEqual(r, { found: 0, added: 0, skipped: 0, unavailable: true });
+});

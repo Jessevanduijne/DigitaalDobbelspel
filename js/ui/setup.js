@@ -1,5 +1,6 @@
 import { PAWN_COLORS, LIMITS, THEMES } from '../data/defaults.js';
 import { THEME_ICONS } from './icons.js';
+import { clipPickerButtonsHTML, wireClipPicker, clipResultText } from './clip-picker.js';
 import { showBanner as notify } from './banner.js';
 import { validatePlayers, newPlayerId } from '../core/players.js';
 import { unlock, sfx } from '../core/sound.js';
@@ -45,9 +46,17 @@ export function mountSetup(root, ctx) {
       <p class="s-sub serif-i">Tik op een pion om een andere kleur te kiezen.</p>
       <div class="s-banner card-panel" data-banner hidden></div>
       <div class="tray" data-tray></div>
+      <h2 class="s-step"><span>3</span> Muziek bij de joker en Sint Slots <small>(optioneel)</small></h2>
+      <div class="s-music card-panel">
+        <p>Kies een map met muziek van je computer. Bij elke joker en Sint Slots speelt een willekeurig nummer.
+          Zitten er mapjes <b>joker</b> en <b>gokkast</b> in, dan worden die apart gebruikt.</p>
+        <div class="s-music-btns">${clipPickerButtonsHTML()}</div>
+        <p class="s-music-status" data-music-status role="status"></p>
+        <p class="s-music-note serif-i">De muziek blijft alleen op dit apparaat. Later aanpassen kan in het spelregelboekje.</p>
+      </div>
       <div class="s-options">
         <label class="switch"><input type="checkbox" data-timer-on> Zandloper per ronde</label>
-        <label class="s-minutes" data-minutes-wrap><input type="number" min="5" max="60" step="1" data-minutes inputmode="numeric"> minuten</label>
+        <label class="s-minutes" data-minutes-wrap><input type="number" min="1" max="120" step="1" data-minutes inputmode="numeric"> minuten</label>
       </div>
       <p class="s-error" role="alert" data-error></p>
       <button class="btn btn-lg" data-start>${midGame ? 'Verder spelen' : 'Begin met spelen'}</button>
@@ -164,8 +173,12 @@ export function mountSetup(root, ctx) {
     const players = recomputeMarks(filled.map(r => ({ id: r.id, name: r.name.trim(), color: r.color, mark: false })));
     state.players = players;
     state.timer.enabled = timerOn.checked;
+    // alleen aanpassen als het minutenveld echt veranderd is (anders blijft een eigen tijd als 3:45 staan)
     const m = Math.round(Number(minutes.value));
-    state.timer.minutes = Number.isFinite(m) ? Math.min(60, Math.max(5, m)) : 20;
+    if (Number.isFinite(m) && m !== state.timer.minutes) {
+      state.timer.minutes = Math.min(120, Math.max(1, m));
+      state.timer.seconds = 0;
+    }
     if (!midGame) {
       state.round = 1;
       ctx.hourglassCountdown?.pause();
@@ -174,6 +187,22 @@ export function mountSetup(root, ctx) {
     ctx.save();
     ctx.showScreen('game');
   };
+
+  // ---------- muziek ----------
+  const musicStatus = root.querySelector('[data-music-status]');
+  async function renderMusicCount(extra = '') {
+    let n = 0;
+    try { n = (await ctx.clips?.refresh?.() || []).length; } catch {}
+    if (!root.isConnected) return;
+    const count = n ? `🎵 ${n} nummer${n === 1 ? '' : 's'} klaar.` : 'Nog geen muziek gekozen.';
+    musicStatus.textContent = extra ? `${extra} ${count}` : count;
+  }
+  wireClipPicker(root.querySelector('.s-music'), ctx, {
+    onBusy: n => { musicStatus.textContent = `Bezig met ${n} bestand${n === 1 ? '' : 'en'} bekijken…`; },
+    onDone: r => renderMusicCount(clipResultText(r)),
+  });
+  if (!ctx.clipStore?.available) musicStatus.textContent = 'Dit apparaat kan geen muziek bewaren.';
+  else renderMusicCount();
 
   // ---------- thema ----------
   const themeRow = root.querySelector('[data-themes]');

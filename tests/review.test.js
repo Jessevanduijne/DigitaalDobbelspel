@@ -95,3 +95,12 @@ test('zandloper: zelf een tijd invoeren (minuten en seconden)', async () => {
   assertEqual(ctx.state.timer.minutes, 7); assertEqual(ctx.state.timer.seconds, 30);
   ctx.hourglassCountdown?.pause();
 });
+
+test('klaarzetten: een eigen zandlopertijd (3:45) blijft staan als je het minutenveld niet aanraakt', () => {
+  const st = { ...defaultState(), players: players(), timer: { enabled: true, minutes: 3, seconds: 45, hidden: false } };
+  const ctx = { state: st, save() {}, showScreen() {}, setupFrom: 'game' };
+  const box = document.getElementById('sandbox'); box.innerHTML = '<div></div>';
+  mountSetup(box.firstChild, ctx);
+  box.querySelector('[data-start]').click();
+  assertEqual([st.timer.minutes, st.timer.seconds], [3, 45]);
+});
