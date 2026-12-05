@@ -25,11 +25,9 @@ export function mountJokerDeck(slotEl, ctx, { animScale = 1, onOverlay = () => {
   const t = ms => Math.max(1, ms * animScale * (reduced ? 0.3 : 1));
 
   slotEl.innerHTML = `
-    <button class="play-btn joker" data-draw>
-      <span class="pb-cards" aria-hidden="true"><i></i><i></i><i>${backHTML}</i></span>
-      <span class="pb-die">${dieSvg(1, { label: false, pip: '#b8302a' })}</span>
-      <span class="pb-title">JOKER</span>
-      <span class="pb-sub">Trek een jokerkaart</span>
+    <button class="pic-btn" data-draw aria-label="Joker: trek een jokerkaart">
+      <span class="pic-frame"><img src="assets/img/joker.jpg" alt="" width="778" height="900" draggable="false"></span>
+      <span class="pic-cap"><b>Joker</b><i>Trek een jokerkaart!</i></span>
     </button>`;
 
   function rebuild() {
@@ -116,7 +114,7 @@ export function mountJokerDeck(slotEl, ctx, { animScale = 1, onOverlay = () => {
   function renderActions(actions, c) {
     const btns = [];
     if (c.kind === 'named') btns.push('<button class="btn btn-gold" data-again>Ben jij het zelf? Trek opnieuw</button>');
-    if (c.kind === 'slot') btns.push(`<button class="btn" data-toslot>${dieSvg(6, { label: false, cls: 'die btn-die', pip: '#b8302a' })} Naar de Sint Slotmachine!</button>`);
+    if (c.kind === 'slot') btns.push(`<button class="btn" data-toslot>${dieSvg(6, { label: false, cls: 'die btn-die', pip: '#b8302a' })} Naar de Sint Slots!</button>`);
     btns.push('<button class="btn btn-ghost" data-done>Klaar</button>');
     actions.innerHTML = btns.join('');
     actions.querySelector('[data-again]')?.addEventListener('click', () => draw());

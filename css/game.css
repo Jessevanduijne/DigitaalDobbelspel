@@ -155,3 +155,73 @@ body.has-stage { overflow: hidden; }
 /* sluitknop centreren zonder transform: .btn:active zet een eigen transform,
    en daardoor versprong de knop bij indrukken (klik op linkerhelft telde niet) */
 .stage-close { left: 0; right: 0; margin: 0 auto; width: max-content; transform: none; }
+
+/* ===== indeling 5 dec: Sint Slots | spelregelkaart | Joker ===== */
+.g-box { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g-pic { align-items: center; }
+.g-pic .g-label { align-self: flex-start; }
+.g-joker-slot { flex: 1; width: 100%; display: flex; }
+
+/* afbeelding als knop, ingelijst als een kaartje uit de doos */
+.pic-btn {
+  flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  background: var(--cream-l); border: 0; border-radius: 12px; padding: 12px 12px 14px; cursor: pointer; color: var(--ink);
+  box-shadow: 0 6px 0 #c4b28c, 0 14px 26px rgba(0,0,0,.28), inset 0 0 0 5px var(--cream-l), inset 0 0 0 8px var(--red);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.pic-btn:hover:not(:disabled) { transform: translateY(-3px) rotate(-.4deg); box-shadow: 0 9px 0 #c4b28c, 0 20px 32px rgba(0,0,0,.3), inset 0 0 0 5px var(--cream-l), inset 0 0 0 8px var(--red); }
+.pic-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #c4b28c, 0 6px 12px rgba(0,0,0,.25), inset 0 0 0 5px var(--cream-l), inset 0 0 0 8px var(--red); }
+.pic-btn:disabled { opacity: .55; cursor: not-allowed; }
+.pic-btn:focus-visible { outline: none; box-shadow: var(--focus), inset 0 0 0 5px var(--cream-l), inset 0 0 0 8px var(--red); }
+.pic-frame {
+  position: relative; flex: 1; width: 100%; min-height: 0; border-radius: 8px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #ece4dc 0%, #e2d7cc 60%, #d6c8bb 100%);
+  display: flex; align-items: center; justify-content: center; margin-top: 6px;
+}
+.pic-frame img {
+  display: block; width: 100%; height: 100%; max-height: min(52vh, 440px); object-fit: contain;
+  -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 70%, transparent 100%);
+          mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 70%, transparent 100%);
+  transition: transform .2s ease; user-select: none;
+}
+.pic-btn:hover:not(:disabled) .pic-frame img { transform: scale(1.03); }
+.pic-cap { display: flex; flex-direction: column; align-items: center; line-height: 1.15; padding-bottom: 4px; }
+.pic-cap b { font-family: var(--f-display); font-weight: 400; color: var(--red); font-size: clamp(18px, 1.8vw, 26px); text-shadow: 2px 2px 0 var(--gold); letter-spacing: .5px; }
+.pic-cap i { font-style: italic; font-family: var(--f-serif); color: var(--ink-soft); font-size: clamp(14px, 1.2vw, 18px); }
+
+@media (max-width: 1100px) {
+  .g-box { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-rules { grid-column: 1 / -1; order: 3; }
+  .g-slots { order: 1; } .g-joker { order: 2; }
+  .pic-frame img { max-height: 34vh; }
+}
+@media (max-width: 520px) {
+  .pic-cap i { display: none; }
+  .pic-frame img { max-height: 26vh; }
+}
+
+/* ===== zandloper als ronde knop rechtsonder ===== */
+.hg-fab-wrap { position: fixed; right: 20px; bottom: 20px; z-index: 90; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.hg-fab {
+  min-width: 62px; height: 62px; border-radius: 31px; border: 0; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--cream-l); color: var(--red); cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0,0,0,.4), inset 0 0 0 4px var(--red), inset 0 0 0 6px var(--cream-l), inset 0 0 0 7px var(--gold);
+  transition: transform .12s ease, background .2s;
+}
+.hg-fab svg { width: 28px; height: 28px; flex: none; }
+.hg-fab:hover { transform: translateY(-2px); }
+.hg-fab.open svg { transform: rotate(180deg); transition: transform .3s; }
+.hg-fab.open .hg-fab-time { display: none; }
+.hg-fab.running svg { animation: hg-wobble 2s ease-in-out infinite; }
+.hg-fab.warn { background: var(--red); color: var(--cream-l); animation: hg-pulse 1s ease-in-out infinite; }
+.hg-fab.done { background: var(--red); color: var(--cream-l); }
+.hg-fab.off { opacity: .85; }
+.hg-fab-time { font-family: var(--f-display); font-size: 18px; letter-spacing: .5px; }
+.hg-pop {
+  width: min(320px, calc(100vw - 40px)); background: var(--cream); border-radius: 12px; padding: 12px 14px 16px; color: var(--ink);
+  box-shadow: 0 16px 40px rgba(0,0,0,.45), inset 0 0 0 4px var(--cream), inset 0 0 0 6px var(--red);
+}
+.hg-pop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-family: var(--f-display); font-size: 12px; letter-spacing: 2px; color: #8a7350; }
+.hg-pop-x { width: 32px; height: 32px; border-radius: 50%; border: 0; background: #e9d9b8; font-size: 20px; line-height: 1; cursor: pointer; }
+@media (min-width: 1560px) and (min-height: 860px) { .hg-fab-wrap { zoom: 1.3; } }
+@media (prefers-reduced-motion: reduce) { .hg-fab, .hg-fab svg { animation: none !important; } }

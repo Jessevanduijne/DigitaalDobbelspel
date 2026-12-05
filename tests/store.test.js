@@ -45,5 +45,9 @@ test('store: standaardstate is een verse kopie', () => {
 
 test('store: oude slotmachine-jokertekst wordt omgezet', () => {
   const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, jokers: ['Draai aan de gokkast!', 'Tornado!'] }) }));
-  assertEqual(st.jokers, ['Sint Slotmachine!', 'Tornado!']);
+  assertEqual(st.jokers, ['Sint Slots!', 'Tornado!']);
+});
+test('store: ook de tussentijdse naam "Sint Slotmachine!" wordt omgezet', () => {
+  const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, jokers: ['Sint Slotmachine!'] }) }));
+  assertEqual(st.jokers, ['Sint Slots!']);
 });

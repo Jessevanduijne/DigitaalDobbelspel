@@ -16,7 +16,7 @@ const glassSVG = `
   <path d="M10 8 H50 C50 30 33 38 31 45 C33 52 50 60 50 82 H10 C10 60 27 52 29 45 C27 38 10 30 10 8Z" fill="rgba(255,255,255,.18)" stroke="#2b2118" stroke-width="2"/>
 </svg>`;
 
-export function mountHourglass(slotEl, ctx) {
+export function mountHourglass(slotEl, ctx, { onState = () => {} } = {}) {
   const { state } = ctx;
   let cd = null;
   let promptOpen = false;
@@ -41,6 +41,7 @@ export function mountHourglass(slotEl, ctx) {
   function render() {
     if (!state.timer.enabled) {
       slotEl.innerHTML = `<button class="hg-off" data-enable>⏳ Zandloper uit · <u>aanzetten</u></button>`;
+      onState({ enabled: false });
       return;
     }
     slotEl.innerHTML = `
@@ -80,6 +81,10 @@ export function mountHourglass(slotEl, ctx) {
     const tg = root.querySelector('[data-toggle]');
     tg.textContent = cd.running() ? '⏸ Pauze' : '▶ Start';
     tg.disabled = cd.finished();
+    onState({
+      enabled: true, hidden, running: cd.running(), finished: cd.finished(), left, total: cd.total(),
+      warn: left <= 60 && left > 0 && cd.running(), label: cd.finished() ? 'TIJD!' : formatTime(left),
+    });
   }
 
   function done() { sfx.chime(); celebrate({ count: 30 }); showBanner('⏳ De tijd is om!', { tone: 'warn', ms: 6000 }); draw(0); }

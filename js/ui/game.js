@@ -28,27 +28,31 @@ export function mountGame(root, ctx) {
       </div>
     </header>
     <div class="g-box">
+      <section class="g-comp g-pic g-slots" aria-label="Sint Slots">
+        <div class="g-label">GOOI JE EEN 6?</div>
+        <button class="pic-btn" data-open-slot aria-label="Sint Slots: trek aan de hendel">
+          <span class="pic-frame"><img src="assets/img/sint-slots.jpg" alt="" width="653" height="900" draggable="false"></span>
+          <span class="pic-cap"><b>Sint Slots</b><i>Trek aan de hendel!</i></span>
+        </button>
+      </section>
       <section class="g-comp g-rules" aria-label="Spelregelkaart">
         <div class="g-label">SPELREGELKAART</div>
         <div class="g-rulecard" data-rulecard></div>
       </section>
-      <section class="g-comp g-play" aria-label="Joker en Sint Slotmachine">
-        <div class="g-label">GOOI JE EEN 1 OF EEN 6?</div>
-        <div class="g-play-btns">
-          <div class="g-joker" data-deck></div>
-          <button class="play-btn slot" data-open-slot>
-            <span class="pb-bulbs" aria-hidden="true">${'<i></i>'.repeat(12)}</span>
-            <span class="pb-die">${dieSvg(6, { label: false, pip: '#b8302a' })}</span>
-            <span class="pb-title">SINT SLOTMACHINE</span>
-            <span class="pb-sub">Trek aan de hendel!</span>
-            <span class="pb-lever" aria-hidden="true"><i></i></span>
-          </button>
-        </div>
+      <section class="g-comp g-pic g-joker" aria-label="Joker">
+        <div class="g-label">GOOI JE EEN 1?</div>
+        <div class="g-joker-slot" data-deck></div>
       </section>
-      <section class="g-comp g-side" aria-label="Zandloper">
-        <div class="g-label">ZANDLOPER</div>
-        <div class="g-hourglass" data-hourglass></div>
-      </section>
+    </div>
+    <div class="hg-fab-wrap">
+      <div class="hg-pop" data-hg-pop hidden role="dialog" aria-label="Zandloper">
+        <div class="hg-pop-head"><span>ZANDLOPER</span><button class="hg-pop-x" data-hg-close aria-label="Zandloper sluiten">×</button></div>
+        <div data-hourglass></div>
+      </div>
+      <button class="hg-fab" data-hg-fab aria-expanded="false" aria-label="Zandloper">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v2c0 3.2-2.3 5.4-4.3 6.9L12.5 12l1.2 1.1C15.7 14.6 18 16.8 18 20v2H6v-2c0-3.2 2.3-5.4 4.3-6.9l1.2-1.1-1.2-1.1C8.3 9.4 6 7.2 6 4V2zm2 2c0 2.3 1.8 4 3.6 5.4l.4.3.4-.3C14.2 8 16 6.3 16 4H8zm4 10.3-.4.3C9.8 16 8 17.7 8 20h8c0-2.3-1.8-4-3.6-5.4l-.4-.3z" fill="currentColor"/></svg>
+        <span class="hg-fab-time" data-hg-time hidden></span>
+      </button>
     </div>
   </div>`;
 
@@ -94,7 +98,7 @@ export function mountGame(root, ctx) {
     if (sp && !ctx.busy) sp.dataset.special === 'slot' ? ctx.openSlot() : ctx.openJoker?.();
   });
 
-  // ---------- Sint Slotmachine ----------
+  // ---------- Sint Slots ----------
   ctx.openSlot = () => {
     if (ctx.busy || document.querySelector('.stage-overlay.slot-stage')) return;
     unlock();
@@ -103,7 +107,7 @@ export function mountGame(root, ctx) {
     let machine = null;
     // sluiten mag altijd, ook tijdens het draaien; het geluidje fade dan rustig weg
     const close = openStage(host, {
-      label: 'Sint Slotmachine',
+      label: 'Sint Slots',
       onClose: () => { closers.delete(close); machine?.destroy(); ctx.clips?.stop?.(); setBusy(false); },
     });
     closers.add(close);
@@ -147,7 +151,26 @@ export function mountGame(root, ctx) {
   renderRules();
 
   parts.deck = mountJokerDeck(root.querySelector('[data-deck]'), ctx, { onOverlay: c => closers.add(c) });
-  parts.hourglass = mountHourglass(root.querySelector('[data-hourglass]'), ctx);
+  // zandloper: ronde knop rechtsonder, met een uitklapvenster
+  const fab = root.querySelector('[data-hg-fab]'), pop = root.querySelector('[data-hg-pop]'), fabTime = root.querySelector('[data-hg-time]');
+  const setPop = open => { pop.hidden = !open; fab.setAttribute('aria-expanded', String(open)); fab.classList.toggle('open', open); };
+  fab.addEventListener('click', () => { unlock(); setPop(pop.hidden); });
+  root.querySelector('[data-hg-close]').addEventListener('click', () => setPop(false));
+  const onDocDown = e => { if (!pop.hidden && !e.target.closest('.hg-fab-wrap')) setPop(false); };
+  const onEsc = e => { if (e.key === 'Escape' && !pop.hidden && !document.querySelector('.stage-overlay')) setPop(false); };
+  document.addEventListener('pointerdown', onDocDown);
+  document.addEventListener('keydown', onEsc);
+  parts.hourglass = mountHourglass(root.querySelector('[data-hourglass]'), ctx, {
+    onState: st => {
+      const showTime = st.enabled && !st.hidden && (st.running || st.finished || st.left < st.total);
+      fabTime.hidden = !showTime;
+      if (showTime) fabTime.textContent = st.label;
+      fab.classList.toggle('running', !!st.running);
+      fab.classList.toggle('warn', !!st.warn);
+      fab.classList.toggle('done', !!st.finished);
+      fab.classList.toggle('off', !st.enabled);
+    },
+  });
   ctx.hourglass = parts.hourglass;
 
   ctx.refreshGame = () => {
@@ -162,6 +185,8 @@ export function mountGame(root, ctx) {
     document.querySelectorAll('.stage-overlay').forEach(o => o.remove());
     document.body.classList.remove('has-stage');
     parts.hourglass?.destroy?.();
+    document.removeEventListener('pointerdown', onDocDown);
+    document.removeEventListener('keydown', onEsc);
     ctx.openSlot = null; ctx.openJoker = null; ctx.refreshGame = null; ctx.hourglass = null; ctx.resetGame = null;
   };
 }

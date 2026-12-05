@@ -6,7 +6,7 @@ import { openStage } from './stage.js';
 import { pawnSvg } from './pawn.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const TABS = [['spelers', 'Spelers'], ['gokkast', 'Slotmachine'], ['jokers', 'Jokers'], ['geluid', 'Geluid'], ['zandloper', 'Zandloper']];
+const TABS = [['spelers', 'Spelers'], ['gokkast', 'Sint Slots'], ['jokers', 'Jokers'], ['geluid', 'Geluid'], ['zandloper', 'Zandloper']];
 const GROUP_LABEL = { joker: 'Joker', gokkast: 'Gokkast', both: 'Allebei' };
 
 function isIOS() {
@@ -48,7 +48,7 @@ export function openRulebook(ctx, startTab = 'spelers') {
   // ---------- Gokkast ----------
   function pageActions() {
     page.innerHTML = `
-      <h3>Acties op de Sint Slotmachine</h3>
+      <h3>Acties op de Sint Slots</h3>
       <p class="rb-hint">Wie · <b>doet wat</b> · met wie. De kleine regel eronder is optioneel.</p>
       <div class="rb-list">${state.actions.map((a, i) => `
         <div class="rb-row" data-i="${i}">
@@ -131,7 +131,7 @@ export function openRulebook(ctx, startTab = 'spelers') {
       <label class="switch rb-switch"><input type="checkbox" data-effects ${isEnabled() ? 'checked' : ''}> Geluid aan</label>
       <label class="rb-volume">Volume <input type="range" min="0" max="1" step="0.05" value="${getVolume()}" data-volume></label>
       <h3 class="rb-sub-h">Eigen geluidjes</h3>
-      <p class="rb-hint">Speel je eigen geluidsfragmenten af bij de Sint Slotmachine en de jokers. Kies een map: zitten er mapjes <b>joker</b> en <b>gokkast</b> in, dan worden die apart gebruikt. Losse bestanden klinken bij allebei. (mp3, wav, m4a, aac of ogg)</p>
+      <p class="rb-hint">Speel je eigen geluidsfragmenten af bij de Sint Slots en de jokers. Kies een map: zitten er mapjes <b>joker</b> en <b>gokkast</b> in, dan worden die apart gebruikt. Losse bestanden klinken bij allebei. (mp3, wav, m4a, aac of ogg)</p>
       <div class="rb-btns">
         ${dir ? '<label class="btn btn-sm">📁 Kies een map met geluidjes<input type="file" webkitdirectory multiple hidden data-pick-dir></label>' : ''}
         <label class="btn btn-sm ${dir ? 'btn-ghost on-cream' : ''}">🎵 Kies bestanden<input type="file" multiple accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" hidden data-pick-files></label>
