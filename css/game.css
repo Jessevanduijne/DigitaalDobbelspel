@@ -151,3 +151,7 @@ body.has-stage { overflow: hidden; }
 .g-joker { display: flex; }
 .g-joker .play-btn { flex: 1; }
 .slot .pb-title { font-size: clamp(14px, 1.45vw, 21px); max-width: 100%; overflow-wrap: anywhere; }
+
+/* sluitknop centreren zonder transform: .btn:active zet een eigen transform,
+   en daardoor versprong de knop bij indrukken (klik op linkerhelft telde niet) */
+.stage-close { left: 0; right: 0; margin: 0 auto; width: max-content; transform: none; }

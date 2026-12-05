@@ -10,6 +10,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const isReduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// tijden (ms) voor de spanning bij het trekken: ~3,7 s in totaal
+const SHUFFLE_ROUNDS = 3, SHUFFLE_ROUND_MS = 780, HOLD_MS = 700, FLIP_MS = 700;
+
 const backHTML = '<div class="jk-back"><span>JOKER</span></div>';
 
 export function mountJokerDeck(slotEl, ctx, { animScale = 1, onOverlay = () => {} } = {}) {
@@ -74,26 +77,30 @@ export function mountJokerDeck(slotEl, ctx, { animScale = 1, onOverlay = () => {
       const actions = sc.querySelector('.jk-actions');
       actions.innerHTML = '';
       card.classList.remove('flipped', 'out');
-      card.style.setProperty('--flip', t(520) + 'ms');
-      sc.style.setProperty('--shuffle', t(700) + 'ms');
+      card.style.setProperty('--flip', t(FLIP_MS) + 'ms');
+      sc.style.setProperty('--shuffle', t(SHUFFLE_ROUND_MS) + 'ms');
 
       ctx.clips?.playRandom?.('joker');
-      sc.classList.remove('shuffling'); void sc.offsetWidth; sc.classList.add('shuffling');
-      sfx.shuffle();
-      await sleep(t(720));
-      if (scene !== sc) return null; // tussentijds gesloten
+      // spanning: een paar keer schudden, dan de kaart even laten hangen, dan langzaam omdraaien
+      for (let round = 0; round < SHUFFLE_ROUNDS; round++) {
+        sc.classList.remove('shuffling'); void sc.offsetWidth; sc.classList.add('shuffling');
+        sfx.shuffle();
+        await sleep(t(SHUFFLE_ROUND_MS + 40));
+        if (scene !== sc) return null; // tussentijds gesloten
+      }
       sc.classList.remove('shuffling');
 
       const c = deck.draw();
       const textEl = sc.querySelector('.jk-front .jk-text');
       textEl.textContent = c.text;
-      card.classList.add('out');
-      await sleep(t(260));
+      card.classList.add('out', 'tease');
+      await sleep(t(HOLD_MS));
       if (scene !== sc) return null;
+      card.classList.remove('tease');
       card.classList.add('flipped');
       sfx.flip();
       fitText(textEl, 34, 16);
-      await sleep(t(540));
+      await sleep(t(FLIP_MS + 40));
       if (scene !== sc) return null;
 
       if (animScale >= 1) { celebrate({ count: 40 }); sfx.win(); }
