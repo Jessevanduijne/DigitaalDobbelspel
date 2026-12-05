@@ -5,7 +5,7 @@ import { celebrate } from './fx.js';
 import { pawnSvg } from './pawn.js';
 
 const H = 100;
-const STAGE_W = 820;
+const STAGE_W = 990; // machine + paard links + hendel rechts
 let uid = 0;
 
 // mijter bovenop de lichtbak
@@ -14,6 +14,31 @@ const MITRE_SVG = `<svg viewBox="0 0 80 96" width="64" height="77">
   <path d="M40 22 V74 M24 46 H56" stroke="#e7b94a" stroke-width="7" stroke-linecap="round"/>
   <rect x="8" y="80" width="64" height="12" rx="4" fill="#e7b94a"/>
 </svg>`;
+// het paard van de Sint, dat links achter de machine vandaan kijkt (eigen tekening)
+const HORSE_SVG = `<svg class="horse" viewBox="0 0 170 250" width="170" height="250">
+  <g class="horse-head">
+    <path d="M22 250 C20 186 38 132 70 102 L116 114 C104 156 100 204 112 250 Z" fill="#f4f0ea" stroke="#cfc6ba" stroke-width="3"/>
+    <path d="M70 48 C48 70 28 112 20 172 C16 204 18 230 20 250 L36 250 C36 206 42 156 66 112 Z" fill="#8a8e96"/>
+    <path d="M58 72 C78 40 116 38 134 60 C150 80 158 112 156 130 C155 146 141 155 125 151 C112 147 99 132 88 124 C72 112 52 98 58 72 Z" fill="#f4f0ea" stroke="#cfc6ba" stroke-width="3"/>
+    <path d="M72 56 L64 24 L88 48 Z" fill="#f4f0ea" stroke="#cfc6ba" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M70 48 C60 44 52 52 50 62 C58 58 64 60 70 66 Z" fill="#8a8e96"/>
+    <ellipse cx="146" cy="131" rx="4.5" ry="3.2" fill="#9b8f84"/>
+    <path d="M128 146 C136 150 146 148 152 142" stroke="#9b8f84" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="100" cy="78" r="6" fill="#2b2118"/><circle cx="102" cy="76" r="2" fill="#fff"/>
+    <path d="M90 66 C96 61 104 61 108 64" stroke="#2b2118" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M86 56 C94 78 102 98 110 110" stroke="#b8302a" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M108 110 C124 104 144 106 156 114" stroke="#b8302a" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="109" cy="110" r="6" fill="#e7b94a" stroke="#9a7420" stroke-width="2"/>
+  </g>
+</svg>`;
+// klompje met wortels voor het paard
+const SHOE_SVG = `<svg class="shoe" viewBox="0 0 120 90" width="120" height="90">
+  <g stroke="#3f7a2e" stroke-width="5" stroke-linecap="round"><path d="M44 30 L36 6"/><path d="M48 30 L52 4"/><path d="M68 28 L62 2"/><path d="M72 28 L82 6"/></g>
+  <path d="M38 34 L50 30 L58 74 L52 76 Z" fill="#f08a24"/><path d="M62 30 L74 28 L72 74 L66 74 Z" fill="#f39a3a"/>
+  <path d="M8 62 C8 46 26 40 44 44 L96 44 C112 44 116 60 110 72 C104 84 30 86 16 80 C10 77 8 70 8 62 Z" fill="#c98a4a" stroke="#8a5a2b" stroke-width="3"/>
+  <path d="M30 50 C42 46 70 46 92 50" stroke="#8a5a2b" stroke-width="3" fill="none" opacity=".6"/>
+</svg>`;
+
 // bakje met chocolademunten en pepernoten
 const TRAY_HTML = [
   ['coin', 18, 6, -8], ['nut', 30, 2, 0], ['coin gold', 42, 8, 12], ['nut', 55, 4, 0], ['coin', 66, 7, 20],
@@ -47,6 +72,9 @@ export function createSlotMachine(container, { getPlayers, getActions, onResult 
         <span class="sm-rivet" style="left:22px;top:118px"></span><span class="sm-rivet" style="right:22px;top:118px"></span>
         <span class="sm-rivet" style="left:22px;bottom:22px"></span><span class="sm-rivet" style="right:22px;bottom:22px"></span>
         <div class="sm-crest" aria-hidden="true">${MITRE_SVG}</div>
+        <div class="sm-letter l1" aria-hidden="true"><span>S</span></div>
+        <div class="sm-letter l2" aria-hidden="true"><span>D</span></div>
+        <div class="sm-horse" aria-hidden="true">${HORSE_SVG}${SHOE_SVG}</div>
         <div class="sm-marquee"><div class="sm-title">SINT SLOTS</div><div class="sm-tag">wie · doet wat · met wie</div></div>
         <div class="sm-bulbs">${'<div class="sm-bulb"></div>'.repeat(16)}</div>
         <div class="sm-reels">

@@ -112,3 +112,35 @@
 .sm-machine.won .sm-tray i { animation: tray-hop .55s cubic-bezier(.3,1.6,.5,1) var(--d, 0ms) 2; }
 @keyframes tray-hop { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 45% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 25deg)); } }
 @media (prefers-reduced-motion: reduce) { .sm-machine.won .sm-tray i { animation: none; } }
+
+/* ===== paard, wortels en chocoladeletters ===== */
+.sm-stage { width: 990px; }
+.sm-machine { margin-left: 178px; }
+.sm-horse { position: absolute; left: -178px; bottom: -4px; width: 190px; height: 300px; pointer-events: none; z-index: 0; }
+.sm-horse .horse { position: absolute; left: 6px; bottom: 34px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.35)); }
+.sm-horse .shoe { position: absolute; left: 34px; bottom: 0; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+.horse-head { transform-origin: 40% 95%; }
+.sm-machine.won .horse-head { animation: horse-nod .5s ease-in-out 3; }
+@keyframes horse-nod { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(4deg) translateY(4px); } }
+
+/* chocoladeletters, half in folie, op de schouders van de kast */
+.sm-letter { position: absolute; top: -40px; z-index: 1; font-family: var(--f-display); font-size: 74px; line-height: 1; transform: rotate(var(--tilt)); }
+.sm-letter span {
+  display: block; position: relative; color: #6b3b1c;
+  background: linear-gradient(180deg, #8b5228 0%, #6b3b1c 55%, #4a2710 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(3px 4px 0 #3a1e0c) drop-shadow(0 6px 6px rgba(0,0,0,.35));
+}
+.sm-letter::after { /* folie om de onderkant */
+  content: ''; position: absolute; left: -6px; right: -6px; bottom: -2px; height: 46%; border-radius: 4px;
+  background: linear-gradient(180deg, #d8463c, #a8261f); box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 4px 6px rgba(0,0,0,.3);
+  border-top: 4px solid var(--gold);
+}
+.sm-letter.l1 { left: 92px; --tilt: -9deg; }
+.sm-letter.l2 { right: 92px; --tilt: 8deg; }
+@media (prefers-reduced-motion: reduce) { .sm-machine.won .horse-head { animation: none; } }
+/* letters lager op de schouders en minder folie, zodat de letter zelf goed zichtbaar is */
+.sm-letter { top: -26px; font-size: 70px; }
+.sm-letter::after { height: 26%; bottom: 4px; left: -4px; right: -4px; }
+.sm-letter { top: -52px; font-size: 96px; }
+.sm-letter::after { height: 20%; bottom: 6px; }
+.sm-letter.l1 { left: 70px; } .sm-letter.l2 { right: 70px; }
