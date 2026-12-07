@@ -63,3 +63,42 @@ test('gokkast: korte namen en acties worden groot weergegeven (niet tot het mini
   assert(act >= 22, `actie te klein: ${act}px`);
   m.destroy();
 });
+
+test('gokkast: kerstthema heet Santa Slots, met rendier en zonder paard of pepernoten', async () => {
+  const c = host();
+  const m = createSlotMachine(c, { getPlayers: players, getActions: () => [{ face: 'ruilt een cadeau met' }], durationScale: 0.01, theme: 'kerst' });
+  await frame();
+  assertEqual(c.querySelector('.sm-title').textContent, 'SANTA SLOTS');
+  assert(c.classList.contains('sm-kerst'), 'geen kerstklasse');
+  assert(c.querySelector('.reindeer') && c.querySelector('.sleigh') && c.querySelector('.sm-deco.elf') && c.querySelector('.sm-deco.tree'), 'kerstversiering ontbreekt');
+  assertEqual(c.querySelectorAll('.sm-letter, .tr-nut, .tr-coin:not(.gold)').length, 0);
+  assert(c.querySelectorAll('.tr-gift svg').length >= 3, 'geen getekende cadeautjes');
+  m.destroy();
+});
+
+test('gokkast: zonder thema blijft het de Sint Slots', async () => {
+  const c = host();
+  const m = createSlotMachine(c, { getPlayers: players, getActions: () => [{ face: 'ruilt een cadeau met' }], durationScale: 0.01 });
+  await frame();
+  assertEqual(c.querySelector('.sm-title').textContent, 'SINT SLOTS');
+  assert(!c.classList.contains('sm-kerst'), 'kerstklasse bij Sint');
+  m.destroy();
+});
+
+import { celebrate } from '../js/ui/fx.js';
+const fxPieces = () => [...document.body.querySelectorAll('div[aria-hidden="true"] > div')];
+const isPepernoot = el => el.style.background.includes('#d4955a') || el.style.background.includes('212, 149, 90');
+test('feestregen: kerst geeft kerstballen en geen pepernoten, Sint geeft pepernoten', () => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  fxPieces().forEach(el => el.remove());
+  celebrate({ count: 30, theme: 'kerst' });
+  const kerst = fxPieces();
+  assert(kerst.filter(el => el.querySelector('i')).length >= 8, 'te weinig kerstballen');
+  assertEqual(kerst.filter(isPepernoot).length, 0);
+  kerst.forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.remove(); });
+  celebrate({ count: 30 });
+  const sint = fxPieces();
+  assert(sint.filter(isPepernoot).length >= 5, 'geen pepernoten bij Sint');
+  assertEqual(sint.filter(el => el.querySelector('i')).length, 0);
+  sint.forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.remove(); });
+});

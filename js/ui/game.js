@@ -1,4 +1,4 @@
-import { ROUNDS, INFO_SLOT } from '../data/defaults.js';
+import { ROUNDS, INFO_SLOT, slotName, themeText } from '../data/defaults.js';
 import { setEnabled, isEnabled, unlock, sfx } from '../core/sound.js';
 import { celebrate } from './fx.js';
 import { dieSvg } from './dice.js';
@@ -17,6 +17,8 @@ export function mountGame(root, ctx) {
   ctx.busy = false;
   const parts = { deck: null, hourglass: null };
   const closers = new Set(); // open overlays, zodat we ze netjes kunnen sluiten
+  const kerst = state.theme === 'kerst';
+  const slot = slotName(state.theme);
 
   root.innerHTML = `
   <div class="game">
@@ -35,9 +37,9 @@ export function mountGame(root, ctx) {
       <section class="g-comp g-rules" aria-label="Spelregelkaart">
         <div class="g-rulecard" data-rulecard></div>
       </section>
-      <section class="g-comp g-pic g-slots" aria-label="Sint Slots">
-        <button class="pic-btn" data-open-slot aria-label="Sint Slots: trek aan de hendel">
-          <span class="pic-frame"><img src="assets/img/sint-slots.jpg" alt="" width="653" height="900" draggable="false"></span>
+      <section class="g-comp g-pic g-slots" aria-label="${slot}">
+        <button class="pic-btn" data-open-slot aria-label="${slot}: trek aan de hendel">
+          <span class="pic-frame"><img src="assets/img/${kerst ? 'kerst-slots' : 'sint-slots'}.jpg" alt="" width="653" height="900" draggable="false"></span>
           <span class="pic-cap">${dieSvg(6, { label: false, pip: '#b8302a' })}<span>Gooi je een 6?</span></span>
         </button>
       </section>
@@ -67,6 +69,7 @@ export function mountGame(root, ctx) {
       <ol class="g-rule-list">
         ${r.rules.map((txt, k) => {
           const special = k === 0 || k === 5;
+          txt = themeText(txt, state.theme);
           const die = dieSvg(k + 1, { pip: special ? '#b8302a' : '#2b2118' });
           return special
             ? `<li><button class="g-rule hl" data-special="${k === 0 ? 'joker' : 'slot'}" ${ctx.busy ? 'disabled' : ''}>${die}<span>${esc(txt)}</span><span class="go" aria-hidden="true">›</span></button></li>`
@@ -111,12 +114,12 @@ export function mountGame(root, ctx) {
     const close = openStage(card, { label: 'Einde van het spel', closeText: 'Terug naar de doos' });
     closers.add(close);
     card.querySelector('[data-finish-ok]').addEventListener('click', () => close());
-    sfx.win(); celebrate({ count: 90 });
+    sfx.win(); celebrate({ count: 90, theme: state.theme });
   }
 
   ctx.finishGame = finishGame;
 
-  // ---------- Sint Slots ----------
+  // ---------- gokkast ----------
   ctx.openSlot = () => {
     if (ctx.busy || document.querySelector('.stage-overlay.slot-stage')) return;
     unlock();
@@ -125,7 +128,7 @@ export function mountGame(root, ctx) {
     let machine = null;
     // sluiten mag altijd, ook tijdens het draaien; het geluidje fade dan rustig weg
     const close = openStage(host, {
-      label: 'Sint Slots',
+      label: slot,
       info: { title: 'Goed om te weten', items: INFO_SLOT },
       onClose: () => { closers.delete(close); machine?.destroy(); ctx.clips?.stop?.(); setBusy(false); },
     });
@@ -135,6 +138,7 @@ export function mountGame(root, ctx) {
       getPlayers: () => state.players,
       getActions: () => actionsForRound(state.actions, state.round), // alleen acties van de huidige ronde
       keyboard: true,
+      theme: state.theme,
       onSpinStart: () => { setBusy(true); ctx.clips?.playRandom?.('gokkast'); },
       onResult: () => setBusy(false),
     });
@@ -152,6 +156,7 @@ export function mountGame(root, ctx) {
   root.querySelector('[data-home]').addEventListener('click', () => ctx.showScreen('landing')); // spel blijft bewaard
   renderSound();
   renderRules();
+  ctx.clips?.warm?.();
 
   parts.deck = mountJokerDeck(root.querySelector('[data-deck]'), ctx, { onOverlay: c => closers.add(c) });
   // zandloper: ronde knop rechtsonder, met een uitklapvenster

@@ -51,7 +51,7 @@ export function fakeAudioCtx(duration = 18) {
     createBufferSource() {
       // net als een echte browser: stop() vóór start() geeft een fout
       const src = { buffer: null, started: false, connect(n) { return n; }, onended: null,
-        start(t) { src.started = true; calls.push(['start', t]); },
+        start(t, offset = 0) { src.started = true; calls.push(['start', t, offset]); },
         stop(t) { if (!src.started) throw new Error('InvalidStateError: stop zonder start'); calls.push(['stop', t]); } };
       return src;
     },
@@ -133,4 +133,92 @@ test('addClipFiles: voegt audio toe met de juiste groep, slaat dubbele en andere
 test('addClipFiles: geen opslag beschikbaar → niets toegevoegd, geen fout', async () => {
   const r = await addClipFiles([new File([new Uint8Array(4)], 'x.mp3')], { clipStore: { available: false } });
   assertEqual(r, { found: 0, added: 0, skipped: 0, unavailable: true });
+});
+
+// ---- standaardmuziek van het thema ----
+const emptyStore = { available: true, list: async () => [], get: async () => null };
+const kerstMusic = () => [{ id: 'assets/audio/x.mp3', url: 'assets/audio/x.mp3', name: 'x', group: 'both' }];
+
+test('clips: zonder eigen muziek speelt de standaardmuziek van het thema', async () => {
+  setEnabled(true);
+  const ac = fakeAudioCtx();
+  const loaded = [];
+  const player = createClipPlayer(emptyStore, { getAudioContext: () => ac, getDefaults: kerstMusic, loadUrl: async url => { loaded.push(url); return new ArrayBuffer(4); } });
+  await player.refresh();
+  await player.playRandom('joker');
+  await player.playRandom('gokkast');
+  assertEqual(loaded, ['assets/audio/x.mp3']); // één keer geladen
+  assertEqual(ac.calls.filter(c => c[0] === 'start').length, 2);
+  assertEqual(player.count('joker'), 0); // count telt alleen eigen muziek
+});
+
+test('clips: eigen muziek gaat voor de standaardmuziek', async () => {
+  setEnabled(true);
+  const ac = fakeAudioCtx();
+  const loaded = [];
+  const player = createClipPlayer(fakeStore, { getAudioContext: () => ac, getDefaults: kerstMusic, loadUrl: async url => { loaded.push(url); return new ArrayBuffer(4); } });
+  await player.refresh();
+  await player.playRandom('joker');
+  assertEqual(loaded, []);
+  assert(ac.calls.some(c => c[0] === 'start'), 'eigen muziek niet gestart');
+});
+
+test('clips: zonder eigen muziek en zonder standaardmuziek (Sint) speelt niets', async () => {
+  setEnabled(true);
+  const ac = fakeAudioCtx();
+  const player = createClipPlayer(emptyStore, { getAudioContext: () => ac });
+  await player.refresh();
+  await player.playRandom('joker');
+  assertEqual(ac.calls.filter(c => c[0] === 'start').length, 0);
+});
+
+// ---- doorspelen ----
+const startOffsets = ac => ac.calls.filter(c => c[0] === 'start').map(c => c[2]);
+
+test('clips: een lang nummer speelt de volgende keer verder waar het stopte', async () => {
+  setEnabled(true);
+  const ac = fakeAudioCtx(60);
+  const player = createClipPlayer(fakeStore, { getAudioContext: () => ac });
+  await player.refresh();
+  await player.playRandom('joker');
+  ac.currentTime += 30; // fragment is uitgespeeld (10 s + 3 s uitfaden)
+  await player.playRandom('gokkast');
+  ac.currentTime += 30;
+  await player.playRandom('joker');
+  assertEqual(startOffsets(ac), [0, 13, 26]);
+});
+
+test('clips: eerder gestopt (overlay dicht) gaat verder vanaf dat punt', async () => {
+  setEnabled(true);
+  const ac = fakeAudioCtx(60);
+  const player = createClipPlayer(fakeStore, { getAudioContext: () => ac });
+  await player.refresh();
+  await player.playRandom('joker');
+  ac.currentTime += 4;
+  player.stop(); // 0,8 s uitfaden
+  ac.currentTime += 10;
+  await player.playRandom('joker');
+  assertEqual(startOffsets(ac), [0, 4.8]);
+});
+
+test('clips: aan het eind van het nummer begint het weer vooraan', async () => {
+  setEnabled(true);
+  const ac = fakeAudioCtx(30);
+  const player = createClipPlayer(fakeStore, { getAudioContext: () => ac });
+  await player.refresh();
+  for (let i = 0; i < 4; i++) { await player.playRandom('joker'); ac.currentTime += 30; }
+  assertEqual(startOffsets(ac), [0, 13, 26, 0]); // de derde speelt de laatste 4 s, daarna weer vooraan
+});
+
+test('clips: voorbeeld afspelen begint altijd vooraan en verschuift de plek niet', async () => {
+  setEnabled(true);
+  const ac = fakeAudioCtx(60);
+  const player = createClipPlayer(fakeStore, { getAudioContext: () => ac });
+  await player.refresh();
+  await player.playRandom('joker');
+  ac.currentTime += 30;
+  await player.preview(1);
+  ac.currentTime += 30;
+  await player.playRandom('joker');
+  assertEqual(startOffsets(ac), [0, 0, 13]);
 });

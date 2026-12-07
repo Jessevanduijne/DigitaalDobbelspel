@@ -45,7 +45,7 @@ Upload de hele map, zonder `tests/`, `spikes/`, `docs/`, `tools/` en `.superpowe
 | `js/data/defaults.js` | Standaardregels, gokkastacties en jokers |
 | `js/core/` | Logica zonder interface: opslag, jokerstapel, gokkastuitslag, timer, geluid, geluidsfragmenten |
 | `js/ui/` | Schermen en onderdelen (gokkast, jokers, zandloper, spelregelboekje) |
-| `assets/` | Logo, favicon, poster en video |
+| `assets/` | Logo, favicon, knopafbeeldingen per thema, poster, video en het kerstnummer (`audio/het-groene-vilt.mp3`, speelt bij kerst als er geen eigen muziek is gekozen) |
 
 Opslag: spelers en instellingen staan in `localStorage` (sleutel `dds_state_v1`), eigen geluidsfragmenten in IndexedDB (`dds_clips`). Alles blijft op het apparaat.
 

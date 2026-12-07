@@ -155,3 +155,53 @@
 /* machine verticaal gecentreerd in het scherm */
 .sm-host { align-items: center; }
 .sm-stage { transform-origin: center center; }
+
+/* ===== Santa Slots (kerstthema) ===== */
+.sm-kerst .sm-machine {
+  background: linear-gradient(180deg, #3a8a5c 0%, #2a6e47 40%, #1d5235 100%);
+  box-shadow: 0 30px 60px rgba(0,0,0,.45), inset 0 3px 0 rgba(255,255,255,.3), inset 0 -6px 0 rgba(0,0,0,.2), inset 0 0 0 4px #1a4a30;
+}
+.sm-kerst .sm-machine::before { background: repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 18px, transparent 18px 36px); }
+.sm-kerst .sm-marquee { box-shadow: inset 0 0 0 4px var(--gold), inset 0 0 0 7px var(--cream-l), inset 0 0 0 9px var(--red), 0 4px 0 rgba(0,0,0,.18); }
+.sm-kerst .sm-reels { background: linear-gradient(180deg, #4d0f0b, #7a1c15); }
+.sm-kerst .sm-tray { background: linear-gradient(180deg, #0f3a24, #1d5235); }
+
+/* sneeuw op de bovenkant van de kast */
+.sm-snow { position: absolute; left: -3px; right: -3px; top: -9px; height: 150px; z-index: 1; pointer-events: none;
+  border-radius: 124px 124px 0 0; border-top: 18px solid #fbfdff; filter: drop-shadow(0 3px 2px rgba(0,0,0,.18)); }
+.sm-snow i { position: absolute; top: -6px; width: 22px; height: 22px; border-radius: 0 0 11px 11px; background: #fbfdff; }
+.sm-snow i:nth-child(2) { width: 16px; height: 28px; }
+.sm-snow i:nth-child(3) { width: 26px; height: 18px; }
+
+/* kerstmuts, scheef op de lichtbak */
+.sm-kerst .sm-crest { top: -58px; z-index: 3; }
+.sm-kerst .sm-crest svg { transform: rotate(-12deg); }
+
+/* hulst op de hoeken van de lichtbak */
+.sm-holly { position: absolute; top: -14px; z-index: 2; filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); }
+.sm-holly svg { display: block; }
+.sm-holly.l { left: 26px; transform: rotate(-24deg); }
+.sm-holly.r { right: 26px; transform: rotate(24deg) scaleX(-1); }
+
+/* kerstboom en elfje op de schouders */
+.sm-deco { position: absolute; top: -96px; z-index: 2; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+.sm-deco svg { display: block; }
+.sm-deco.tree { left: 52px; transform: rotate(-8deg); }
+.sm-deco.elf { right: 50px; top: -92px; transform: rotate(7deg); transform-origin: 50% 100%; }
+.sm-machine.won .sm-deco.elf { animation: elf-hop .5s cubic-bezier(.3,1.6,.5,1) 3; }
+@keyframes elf-hop { 0%, 100% { transform: rotate(7deg); } 45% { transform: translateY(-14px) rotate(-4deg); } }
+.sm-machine.won .tree-lights circle { animation: twinkle .3s steps(2) 8; }
+.sm-machine.won .tree-lights circle:nth-child(even) { animation-delay: .15s; }
+@keyframes twinkle { 50% { opacity: .25; } }
+
+/* rendier en slee (op de plek van het paard) */
+.sm-horse .sleigh { left: 18px; bottom: -6px; }
+.sm-machine.won .rd-nose { animation: nose-glow .25s ease-in-out 10 alternate; }
+@keyframes nose-glow { to { fill: #ff6a5a; filter: drop-shadow(0 0 6px #ff4a3a); } }
+
+/* cadeautjes in het bakje */
+.tr-gift { width: 24px; height: 24px; margin-left: -12px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+.tr-gift svg { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .sm-machine.won .sm-deco.elf, .sm-machine.won .tree-lights circle, .sm-machine.won .rd-nose { animation: none; }
+}

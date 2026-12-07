@@ -3,6 +3,7 @@ import { pickSpin } from '../core/slot-logic.js';
 import { sfx } from '../core/sound.js';
 import { celebrate } from './fx.js';
 import { pawnSvg } from './pawn.js';
+import { slotName } from '../data/defaults.js';
 
 const H = 100;
 const STAGE_W = 990; // machine + paard links + hendel rechts
@@ -39,11 +40,112 @@ const SHOE_SVG = `<svg class="shoe" viewBox="0 0 120 90" width="120" height="90"
   <path d="M30 50 C42 46 70 46 92 50" stroke="#8a5a2b" stroke-width="3" fill="none" opacity=".6"/>
 </svg>`;
 
+// kerstmuts bovenop de lichtbak
+const SANTA_HAT_SVG = `<svg viewBox="0 0 96 84" width="86" height="75">
+  <path d="M14 62 C16 34 34 10 60 8 C76 8 86 18 88 34 C80 28 70 28 64 34 C70 42 72 52 72 62 Z" fill="#c8352d" stroke="#8e1f19" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M30 22 C40 14 52 12 60 14" stroke="#e5554b" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+  <rect x="6" y="58" width="74" height="20" rx="10" fill="#fbfdff" stroke="#d5dde6" stroke-width="2"/>
+  <circle cx="86" cy="36" r="10" fill="#fbfdff" stroke="#d5dde6" stroke-width="2"/>
+</svg>`;
+// rendier dat links achter de machine vandaan kijkt (eigen tekening)
+const REINDEER_SVG = `<svg class="horse reindeer" viewBox="0 0 170 250" width="170" height="250">
+  <g class="horse-head">
+    <path d="M30 250 C28 196 44 150 74 120 L118 132 C106 170 102 210 112 250 Z" fill="#8b5a33" stroke="#6b4224" stroke-width="3"/>
+    <path d="M60 140 C70 170 96 176 110 160 C104 190 104 220 110 250 L84 250 C80 210 72 172 60 140 Z" fill="#a8744a" opacity=".55"/>
+    <g stroke="#c89a5e" stroke-width="7" stroke-linecap="round" fill="none">
+      <path d="M80 66 C74 46 66 30 52 16"/><path d="M70 40 L84 26"/><path d="M62 28 L48 32"/>
+      <path d="M98 60 C102 40 110 26 124 14"/><path d="M106 38 L96 24"/><path d="M116 26 L130 32"/>
+    </g>
+    <path d="M58 88 C72 58 112 56 132 76 C146 92 154 114 152 128 C150 146 134 152 120 148 C106 144 96 134 86 126 C72 114 52 104 58 88 Z" fill="#9a6438" stroke="#6b4224" stroke-width="3"/>
+    <path d="M70 84 C54 70 42 72 38 82 C48 90 62 92 74 92 Z" fill="#9a6438" stroke="#6b4224" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M66 86 C56 80 48 80 44 84 C52 88 60 89 66 89 Z" fill="#d9b48a"/>
+    <ellipse cx="134" cy="132" rx="19" ry="15" fill="#d9b48a"/>
+    <circle cx="104" cy="92" r="6" fill="#2b2118"/><circle cx="106" cy="90" r="2" fill="#fff"/>
+    <path d="M94 80 C100 75 108 75 112 78" stroke="#2b2118" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M124 142 C132 146 140 145 146 140" stroke="#6b4224" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle class="rd-nose" cx="150" cy="124" r="10" fill="#e0322b"/><circle cx="147" cy="120" r="3" fill="#ff9b8f"/>
+    <path d="M42 182 C64 192 94 192 116 180" stroke="#b8302a" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <circle cx="80" cy="196" r="9" fill="#e7b94a" stroke="#9a7420" stroke-width="2"/><path d="M75 199 H85" stroke="#9a7420" stroke-width="2"/>
+  </g>
+</svg>`;
+// slee vol cadeautjes
+const SLEIGH_SVG = `<svg class="shoe sleigh" viewBox="0 0 140 100" width="140" height="100">
+  <rect x="30" y="18" width="26" height="26" rx="2" fill="#2f7a4f"/><path d="M43 18 V44 M30 31 H56" stroke="#e7b94a" stroke-width="4"/>
+  <rect x="58" y="6" width="30" height="38" rx="2" fill="#e7b94a"/><path d="M73 6 V44 M58 24 H88" stroke="#c8352d" stroke-width="4"/>
+  <path d="M73 6 C66 -2 60 2 66 6 M73 6 C80 -2 86 2 80 6" stroke="#c8352d" stroke-width="3" fill="none"/>
+  <rect x="88" y="24" width="22" height="20" rx="2" fill="#2f5fa7"/><path d="M99 24 V44 M88 34 H110" stroke="#fbfdff" stroke-width="3"/>
+  <path d="M14 40 C2 36 2 18 14 16 C24 16 24 28 16 28" stroke="#c8352d" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M14 40 L114 40 C126 40 130 52 126 64 C122 74 112 76 102 76 L30 76 C18 76 12 66 14 56 Z" fill="#c8352d" stroke="#8e1f19" stroke-width="3"/>
+  <path d="M18 50 L122 50" stroke="#e7b94a" stroke-width="3"/>
+  <path d="M34 76 L32 88 M100 76 L100 88" stroke="#e7b94a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M8 88 L118 88 C132 88 138 76 128 68" stroke="#e7b94a" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>`;
+// kerstboom op de linkerschouder
+const TREE_SVG = `<svg viewBox="0 0 90 118" width="92" height="120">
+  <rect x="38" y="98" width="14" height="16" rx="2" fill="#8a5a2b"/>
+  <path d="M45 10 L72 44 H60 L80 72 H64 L86 102 H4 L26 72 H10 L30 44 H18 Z" fill="#2f7a4f" stroke="#1d5235" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M20 44 C28 48 36 42 45 46 C54 42 62 48 70 44 M12 72 C24 76 34 70 45 74 C56 70 66 76 78 72 M6 102 C20 98 34 104 45 100 C56 104 70 98 84 102" stroke="#fbfdff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>
+  <path d="M45 0 L49 9 L58 9 L51 15 L54 24 L45 18 L36 24 L39 15 L32 9 L41 9 Z" fill="#e7b94a" stroke="#9a7420" stroke-width="1.5" stroke-linejoin="round"/>
+  <g class="tree-lights"><circle cx="38" cy="56" r="4" fill="#e0322b"/><circle cx="54" cy="62" r="4" fill="#e7b94a"/><circle cx="30" cy="86" r="4" fill="#e7b94a"/><circle cx="50" cy="88" r="4" fill="#e0322b"/><circle cx="64" cy="92" r="3.5" fill="#fbfdff"/><circle cx="46" cy="34" r="3.5" fill="#e0322b"/></g>
+</svg>`;
+// elfje op de rechterschouder
+const ELF_SVG = `<svg viewBox="0 0 100 122" width="96" height="117">
+  <path d="M30 90 C26 104 28 118 30 122 L70 122 C72 118 74 104 70 90 Z" fill="#2f7a4f"/>
+  <path d="M26 88 L36 102 L44 92 L50 104 L56 92 L64 102 L74 88 Z" fill="#c8352d" stroke="#8e1f19" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="36" cy="102" r="3" fill="#e7b94a"/><circle cx="50" cy="104" r="3" fill="#e7b94a"/><circle cx="64" cy="102" r="3" fill="#e7b94a"/>
+  <path d="M30 62 L8 50 L28 78 Z" fill="#f6d2b4" stroke="#c99a7a" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M70 62 L92 50 L72 78 Z" fill="#f6d2b4" stroke="#c99a7a" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="50" cy="68" r="22" fill="#f6d2b4" stroke="#c99a7a" stroke-width="2"/>
+  <circle cx="42" cy="66" r="3" fill="#2b2118"/><circle cx="58" cy="66" r="3" fill="#2b2118"/>
+  <circle cx="36" cy="75" r="4" fill="#f2a08a" opacity=".75"/><circle cx="64" cy="75" r="4" fill="#f2a08a" opacity=".75"/>
+  <path d="M42 78 Q50 86 58 78" stroke="#8a4a32" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M24 52 C24 24 46 6 72 10 C86 12 96 24 92 38 C86 30 76 28 68 32 C74 38 78 46 78 52 Z" fill="#3a8a5c" stroke="#1d5235" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M22 54 L28 42 L36 52 L44 40 L52 52 L60 40 L68 52 L76 42 L80 54 Z" fill="#c8352d" stroke="#8e1f19" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="92" cy="40" r="6" fill="#e7b94a" stroke="#9a7420" stroke-width="2"/>
+</svg>`;
+// hulsttakje voor de hoeken van de lichtbak
+const HOLLY_SVG = `<svg viewBox="0 0 70 44" width="70" height="44">
+  <path d="M34 24 C26 10 12 6 2 12 C8 14 8 20 4 24 C10 24 12 30 10 34 C18 30 28 30 34 24 Z" fill="#2f7a4f" stroke="#1d5235" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M36 24 C44 10 58 6 68 12 C62 14 62 20 66 24 C60 24 58 30 60 34 C52 30 42 30 36 24 Z" fill="#3a8a5c" stroke="#1d5235" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="30" cy="28" r="6" fill="#d6312a"/><circle cx="40" cy="28" r="6" fill="#d6312a"/><circle cx="35" cy="20" r="6" fill="#e0453c"/>
+</svg>`;
+
 // bakje met chocolademunten en pepernoten
-const TRAY_HTML = [
+const SINT_TRAY = [
   ['coin', 18, 6, -8], ['nut', 30, 2, 0], ['coin gold', 42, 8, 12], ['nut', 55, 4, 0], ['coin', 66, 7, 20],
   ['nut', 76, 3, 0], ['coin gold', 24, 14, 30], ['nut', 48, 15, 0], ['coin', 60, 15, -14],
-].map(([k, x, y, r], i) => `<i class="tr-${k.split(' ')[0]}${k.includes('gold') ? ' gold' : ''}" style="left:${x}%;bottom:${y}px;--r:${r}deg;--d:${i * 40}ms"></i>`).join('');
+];
+// bakje met gouden munten en cadeautjes
+const KERST_TRAY = [
+  ['gift red', 16, 2, -6], ['coin gold', 29, 4, 10], ['gift green', 40, 1, 4], ['coin gold', 52, 12, -12],
+  ['gift blue', 63, 2, -4], ['coin gold', 75, 5, 18], ['gift gold', 85, 1, 8], ['coin gold', 33, 16, 24],
+];
+const giftSvg = (box, ribbon) => `<svg viewBox="0 0 24 24" width="24" height="24">
+  <path d="M12 7 C8 1 3 3 6 7 M12 7 C16 1 21 3 18 7" stroke="${ribbon}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <rect x="2" y="7" width="20" height="5" rx="1" fill="${box}" stroke="rgba(0,0,0,.25)"/>
+  <rect x="3.5" y="12" width="17" height="11" rx="1" fill="${box}" stroke="rgba(0,0,0,.25)"/>
+  <path d="M12 7 V23" stroke="${ribbon}" stroke-width="3.2"/>
+</svg>`;
+const GIFT_COLORS = { red: ['#c8352d', '#e7b94a'], green: ['#2f9a5c', '#e7b94a'], blue: ['#2f5fa7', '#fbfdff'], gold: ['#e7b94a', '#c8352d'] };
+const trayHTML = kerst => (kerst ? KERST_TRAY : SINT_TRAY).map(([k, x, y, r], i) => {
+  const [kind, variant] = k.split(' ');
+  const inner = kind === 'gift' ? giftSvg(...GIFT_COLORS[variant]) : '';
+  return `<i class="tr-${kind}${variant === 'gold' && kind === 'coin' ? ' gold' : ''}" style="left:${x}%;bottom:${y}px;--r:${r}deg;--d:${i * 40}ms">${inner}</i>`;
+}).join('');
+
+function decorationsHTML(theme) {
+  if (theme === 'kerst') return `
+        <div class="sm-snow" aria-hidden="true"><i style="left:22%"></i><i style="left:47%"></i><i style="left:71%"></i></div>
+        <div class="sm-crest" aria-hidden="true">${SANTA_HAT_SVG}</div>
+        <div class="sm-deco tree" aria-hidden="true">${TREE_SVG}</div>
+        <div class="sm-deco elf" aria-hidden="true">${ELF_SVG}</div>
+        <div class="sm-horse" aria-hidden="true">${REINDEER_SVG}${SLEIGH_SVG}</div>`;
+  return `
+        <div class="sm-crest" aria-hidden="true">${MITRE_SVG}</div>
+        <div class="sm-letter l1" aria-hidden="true"><span>S</span></div>
+        <div class="sm-letter l2" aria-hidden="true"><span>D</span></div>
+        <div class="sm-horse" aria-hidden="true">${HORSE_SVG}${SHOE_SVG}</div>`;
+}
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const isReduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -78,10 +180,12 @@ export function fitText(el, max, min, measure = [el]) {
   return size;
 }
 
-export function createSlotMachine(container, { getPlayers, getActions, onResult = () => {}, onSpinStart = () => {}, durationScale = 1, keyboard = false, maxScale = 1.6 } = {}) {
+export function createSlotMachine(container, { getPlayers, getActions, onResult = () => {}, onSpinStart = () => {}, durationScale = 1, keyboard = false, maxScale = 1.6, theme = 'sint' } = {}) {
   const id = ++uid;
   const reduced = isReduced();
+  const kerst = theme === 'kerst';
   container.classList.add('sm-host');
+  container.classList.toggle('sm-kerst', kerst);
   container.innerHTML = `
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
       ${[0, 1, 2].map(i => `<filter id="mb-${id}-${i}" x="0" y="-20%" width="100%" height="140%"><feGaussianBlur stdDeviation="0 0"/></filter>`).join('')}
@@ -90,17 +194,14 @@ export function createSlotMachine(container, { getPlayers, getActions, onResult 
       <div class="sm-machine">
         <span class="sm-rivet" style="left:22px;top:118px"></span><span class="sm-rivet" style="right:22px;top:118px"></span>
         <span class="sm-rivet" style="left:22px;bottom:22px"></span><span class="sm-rivet" style="right:22px;bottom:22px"></span>
-        <div class="sm-crest" aria-hidden="true">${MITRE_SVG}</div>
-        <div class="sm-letter l1" aria-hidden="true"><span>S</span></div>
-        <div class="sm-letter l2" aria-hidden="true"><span>D</span></div>
-        <div class="sm-horse" aria-hidden="true">${HORSE_SVG}${SHOE_SVG}</div>
-        <div class="sm-marquee"><div class="sm-title">SINT SLOTS</div><div class="sm-tag">wie · doet wat · met wie</div></div>
+        ${decorationsHTML(theme)}
+        <div class="sm-marquee">${kerst ? `<span class="sm-holly l" aria-hidden="true">${HOLLY_SVG}</span><span class="sm-holly r" aria-hidden="true">${HOLLY_SVG}</span>` : ''}<div class="sm-title">${esc(slotName(theme).toUpperCase())}</div><div class="sm-tag">wie · doet wat · met wie</div></div>
         <div class="sm-bulbs">${'<div class="sm-bulb"></div>'.repeat(16)}</div>
         <div class="sm-reels">
           ${['WIE', 'DOET', 'MET'].map((l, i) => `<div class="sm-col"><div class="sm-label">${l}</div><div class="sm-wrap"><div class="sm-win"><div class="sm-drum" data-reel="${i}"></div></div><div class="sm-payline"></div></div></div>`).join('')}
         </div>
         <div class="sm-result sm-display idle" aria-live="polite"><div class="big">Trek aan de hendel!</div><div class="hint">of druk op de spatiebalk</div></div>
-        <div class="sm-tray" aria-hidden="true">${TRAY_HTML}</div>
+        <div class="sm-tray" aria-hidden="true">${trayHTML(kerst)}</div>
         <div class="sm-lever" role="button" tabindex="0" aria-label="Trek aan de hendel">
           <div class="mount"></div><div class="arm"><div class="knob"></div></div><div class="hub"></div>
         </div>
@@ -261,7 +362,7 @@ export function createSlotMachine(container, { getPlayers, getActions, onResult 
       (actie.sub && !actie.verb ? `<div class="small">(${esc(actie.sub)})</div>` : '');
     fit(); // de uitslag kan hoger zijn dan de lege uitslag: opnieuw schalen
     sfx.win();
-    if (durationScale >= 1) celebrate();
+    if (durationScale >= 1) celebrate({ theme });
     setTimeout(() => { bulbMode = 'idle'; }, 2400);
     spinning = false;
     container.classList.remove('sm-busy');

@@ -30,7 +30,7 @@ export const ROUNDS = [
       'Trek een jokerkaart',
       'Alle cadeaus gaan naar links of rechts. Jij bepaalt!',
       'Steel een cadeau van iemand',
-      'Het spel draait om',
+      'Wijs twee spelers aan die een cadeau met elkaar ruilen',
       'Geef een cadeau aan degene met de minste cadeaus',
       'Sint Slots',
     ],
@@ -55,6 +55,8 @@ export const SLOT_JOKER_TEXT = 'Sint Slots!';
 // oudere teksten van dezelfde kaart (bewaarde spellen)
 export const LEGACY_SLOT_JOKER_TEXTS = ['Draai aan de gokkast!', 'Sint Slotmachine!'];
 
+const REVERSE_JOKER = 'Omgekeerd! Vanaf nu gaat de beurt de andere kant op.';
+
 export const DEFAULT_JOKERS = [
   'Steel een cadeau. Dat cadeau is beschermd tot de volgende joker.',
   'Je krijgt het cadeau waarvan iedereen samen vindt dat het het best bij je past.',
@@ -66,6 +68,7 @@ export const DEFAULT_JOKERS = [
   'Raad wat er in een ingepakt cadeau zit (van de stapel, of van iemand anders als de stapel op is). Klopt het? Dan mag je het houden.',
   'Niemand mag jouw cadeaus afpakken tot je volgende beurt (geldt niet voor doorgeven naar links of rechts).',
   'Tornado! Alle cadeaus schuiven drie plekken naar links.',
+  REVERSE_JOKER,
   'Ruil twee cadeaus tussen twee andere spelers. Jij bepaalt wie.',
   SLOT_JOKER_TEXT,
   "Stem met z'n allen welk cadeau verplaatst wordt, en naar wie.",
@@ -81,8 +84,10 @@ export const DEFAULT_JOKERS = [
 // Standaardlijsten van vóór 5 december. Een bewaard spel dat precies deze lijst heeft
 // (dus nooit zelf aangepast), krijgt automatisch de nieuwe standaard.
 const NEW_STEAL_JOKERS = ['Steel het meest gewilde cadeau. Wijs samen aan welk dat is.', 'Steel het duurste cadeau. Twijfel? De groep beslist.', 'Steel het zachtste cadeau. Voelen mag!'];
+// v3 = de 20 jokers van 7 december (zonder de omgekeerd-joker)
+export const LEGACY_DEFAULT_JOKERS_V3 = DEFAULT_JOKERS.filter(j => j !== REVERSE_JOKER);
 // v2 = de 17 jokers van 5 december (met jackpot, nog "je krijgt het grootste/kleinste")
-export const LEGACY_DEFAULT_JOKERS_V2 = DEFAULT_JOKERS.filter(j => !NEW_STEAL_JOKERS.includes(j)).map(j =>
+export const LEGACY_DEFAULT_JOKERS_V2 = LEGACY_DEFAULT_JOKERS_V3.filter(j => !NEW_STEAL_JOKERS.includes(j)).map(j =>
   j === 'Steel het grootste cadeau.' ? 'Je krijgt het grootste cadeau (van de stapel of van iemand anders).'
   : j === 'Steel het kleinste cadeau.' ? 'Je krijgt het kleinste cadeau (van de stapel of van iemand anders).' : j);
 // v1 = de oorspronkelijke 16 jokers
@@ -117,9 +122,41 @@ export const INFO_JOKER = [
   'Twijfel over het grootste, duurste of zachtste cadeau? De groep beslist samen.',
 ];
 
-// Thema's. Alleen Sinterklaas is nu uitgewerkt; de rest volgt later.
+// Thema's. Sinterklaas en Kerst zijn uitgewerkt; Algemeen volgt later.
 export const THEMES = [
-  { id: 'sint', name: 'Sinterklaas', available: true },
-  { id: 'kerst', name: 'Kerst', available: false },
+  { id: 'sint', name: 'Sinterklaas', available: true, slotName: 'Sint Slots' },
+  { id: 'kerst', name: 'Kerst', available: true, slotName: 'Santa Slots',
+    music: [{ name: 'Het groene vilt', url: 'assets/audio/het-groene-vilt.mp3' }] },
   { id: 'algemeen', name: 'Algemeen', available: false },
 ];
+
+/**
+ * Standaardthema op deze datum: Sinterklaas van 1 november t/m 5 december, Kerst van 6 december t/m 1 januari, anders Algemeen.
+ * Is dat thema nog niet beschikbaar, dan wordt het Sinterklaas.
+ */
+export function defaultThemeFor(date = new Date()) {
+  const month = date.getMonth() + 1, day = date.getDate();
+  const id = month === 11 || (month === 12 && day <= 5) ? 'sint'
+    : month === 12 || (month === 1 && day === 1) ? 'kerst'
+    : 'algemeen';
+  return THEMES.some(t => t.id === id && t.available) ? id : THEMES[0].id;
+}
+
+/** Naam van de gokkast in het gekozen thema. */
+export function slotName(theme) {
+  return (THEMES.find(t => t.id === theme) || THEMES[0]).slotName || THEMES[0].slotName;
+}
+
+/**
+ * Standaardmuziek van het thema, voor als er geen eigen muziek is gekozen.
+ * Elk nummer heeft zijn url als id.
+ */
+export function themeMusic(theme) {
+  const t = THEMES.find(x => x.id === theme);
+  return (t?.music || []).map(m => ({ ...m, id: m.url, group: 'both' }));
+}
+
+/** Vervangt 'Sint Slots' in een standaardtekst door de gokkastnaam van het thema. */
+export function themeText(text, theme) {
+  return String(text).replaceAll(THEMES[0].slotName, slotName(theme));
+}

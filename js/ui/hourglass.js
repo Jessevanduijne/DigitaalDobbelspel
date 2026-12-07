@@ -93,7 +93,7 @@ export function mountHourglass(slotEl, ctx, { onState = () => {} } = {}) {
     });
   }
 
-  function done() { sfx.chime(); celebrate({ count: 30 }); showBanner(state.round === 3 && ROUNDS[2].ending ? `⏳ De tijd is om! ${ROUNDS[2].ending}` : '⏳ De tijd is om!', { tone: 'warn', ms: 9000 }); draw(0); }
+  function done() { sfx.chime(); celebrate({ count: 30, theme: state.theme }); showBanner(state.round === 3 && ROUNDS[2].ending ? `⏳ De tijd is om! ${ROUNDS[2].ending}` : '⏳ De tijd is om!', { tone: 'warn', ms: 9000 }); draw(0); }
   function warn() { sfx.warn(); showBanner('⏳ Nog 1 minuut!', { tone: 'warn' }); }
 
   function restart() { cd.reset(total()); cd.start(); draw(cd.left()); }

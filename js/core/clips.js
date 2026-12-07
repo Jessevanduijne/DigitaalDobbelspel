@@ -98,21 +98,52 @@ export const CLIP_PLAY_SECONDS = 10;
 export const CLIP_FADE_SECONDS = 3;
 const STOP_FADE_SECONDS = 0.8;
 
-export function createClipPlayer(store, { rng = Math.random, getAudioContext = getContext, playSeconds = CLIP_PLAY_SECONDS, fadeSeconds = CLIP_FADE_SECONDS } = {}) {
+const fetchBytes = url => fetch(url).then(r => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.arrayBuffer(); });
+
+/**
+ * Speelt eigen fragmenten af, of de standaardmuziek van het thema (getDefaults) als er voor die groep geen eigen fragmenten zijn.
+ */
+export function createClipPlayer(store, { rng = Math.random, getAudioContext = getContext, playSeconds = CLIP_PLAY_SECONDS, fadeSeconds = CLIP_FADE_SECONDS, getDefaults = () => [], loadUrl = fetchBytes } = {}) {
   let metas = [];
   let lastId = null;
-  let current = null; // { src, gain, ac }
+  let current = null; // { src, gain, ac, id, offset, startedAt, plannedEnd }
   let token = 0;
+  const positions = new Map(); // id → seconde waar het nummer de volgende keer verder gaat
+  const urlBytes = new Map();
+  const urlBuffers = new Map();
 
-  const poolFor = group => metas.filter(m => m.group === group || m.group === 'both');
+  const ownFor = group => metas.filter(m => m.group === group || m.group === 'both');
+  const poolFor = group => { const own = ownFor(group); return own.length ? own : getDefaults(); };
+
+  function bytesFor(url) {
+    if (!urlBytes.has(url)) {
+      const p = loadUrl(url);
+      urlBytes.set(url, p);
+      p.catch(() => urlBytes.delete(url));
+    }
+    return urlBytes.get(url);
+  }
+
+  async function decode(meta, ac) {
+    if (!meta.url) {
+      const blob = await store.get(meta.id);
+      return blob ? ac.decodeAudioData(await blob.arrayBuffer()) : null;
+    }
+    if (urlBuffers.has(meta.url)) return urlBuffers.get(meta.url);
+    // decodeAudioData maakt de bytes onbruikbaar: geef een kopie mee
+    const buffer = await ac.decodeAudioData((await bytesFor(meta.url)).slice(0));
+    urlBuffers.set(meta.url, buffer);
+    return buffer;
+  }
 
   function stopCurrent(fade = STOP_FADE_SECONDS) {
     token++; // een nog ladend fragment niet meer starten
     if (!current) return;
-    const { src, gain, ac } = current;
+    const { src, gain, ac, id, offset, startedAt, plannedEnd } = current;
     current = null;
     try {
       const t = ac.currentTime;
+      if (id != null) positions.set(id, Math.min(plannedEnd, offset + (t - startedAt) + fade));
       gain.gain.cancelScheduledValues?.(t);
       gain.gain.setValueAtTime(gain.gain.value ?? getVolume(), t);
       gain.gain.linearRampToValueAtTime(0.0001, t + fade);
@@ -121,16 +152,14 @@ export function createClipPlayer(store, { rng = Math.random, getAudioContext = g
     duck(false);
   }
 
-  async function play(meta) {
+  async function play(meta, { resume = false } = {}) {
     const ac = getAudioContext();
     if (!meta || !ac) return;
     const my = ++token;
-    const blob = await store.get(meta.id);
-    if (!blob || my !== token) return;
     let buffer;
-    try { buffer = await ac.decodeAudioData(await blob.arrayBuffer()); }
+    try { buffer = await decode(meta, ac); }
     catch (e) { console.warn('Geluidje kon niet worden afgespeeld:', meta.name, e); return; }
-    if (my !== token || !isEnabled()) return;
+    if (!buffer || my !== token || !isEnabled()) return;
     stopCurrent(0.3);
     token = my; // stopCurrent verhoogt token; dit fragment is de huidige
     const src = ac.createBufferSource();
@@ -141,12 +170,17 @@ export function createClipPlayer(store, { rng = Math.random, getAudioContext = g
     const vol = getVolume();
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.linearRampToValueAtTime(vol, t + 0.15);
-    const entry = { src, gain, ac };
+    // doorspelen waar het vorige keer stopte; bijna aan het eind begint het nummer weer vooraan
+    const saved = resume ? positions.get(meta.id) || 0 : 0;
+    const offset = saved < buffer.duration - fadeSeconds ? saved : 0;
+    const plannedEnd = offset + playSeconds + fadeSeconds;
+    const entry = { src, gain, ac, id: resume ? meta.id : null, offset, startedAt: t, plannedEnd };
+    if (resume) positions.set(meta.id, plannedEnd);
     current = entry;
     src.onended = () => { if (current === entry) { current = null; duck(false); } };
     duck(true);
-    src.start(t); // eerst starten: stop() vóór start() geeft in browsers een fout
-    if (buffer.duration > playSeconds) {
+    src.start(t, offset); // eerst starten: stop() vóór start() geeft in browsers een fout
+    if (buffer.duration - offset > playSeconds) {
       gain.gain.setValueAtTime(vol, t + playSeconds);
       gain.gain.linearRampToValueAtTime(0.0001, t + playSeconds + fadeSeconds);
       src.stop(t + playSeconds + fadeSeconds + 0.05);
@@ -159,13 +193,15 @@ export function createClipPlayer(store, { rng = Math.random, getAudioContext = g
   return {
     async refresh() { metas = await store.list(); return metas; },
     list: () => metas.slice(),
-    count: group => poolFor(group).length,
+    count: group => ownFor(group).length,
+    /** Laadt de standaardmuziek alvast, zodat de eerste joker of draai niet hoeft te wachten. */
+    warm() { getDefaults().forEach(m => bytesFor(m.url).catch(() => {})); },
     async playRandom(group) {
       if (!isEnabled()) return;
       const pick = pickNext(poolFor(group), lastId, rng);
       if (!pick) return;
       lastId = pick.id;
-      await play(pick);
+      await play(pick, { resume: true });
     },
     async preview(id) { await play(metas.find(m => m.id === id)); },
     stop: stopCurrent,

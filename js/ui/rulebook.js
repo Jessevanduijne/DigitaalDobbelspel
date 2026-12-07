@@ -1,16 +1,17 @@
 // Het spelregelboekje: instellingen uit de doos.
-import { DEFAULT_ACTIONS, DEFAULT_JOKERS } from '../data/defaults.js';
+import { DEFAULT_ACTIONS, DEFAULT_JOKERS, slotName } from '../data/defaults.js';
 import { setEnabled, isEnabled, setVolume, getVolume, unlock } from '../core/sound.js';
 import { clipPickerButtonsHTML, wireClipPicker, clipResultText } from './clip-picker.js';
 import { openStage } from './stage.js';
 import { pawnSvg } from './pawn.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const TABS = [['spelers', 'Spelers'], ['gokkast', 'Sint Slots'], ['jokers', 'Jokers'], ['geluid', 'Geluid'], ['zandloper', 'Zandloper'], ['reset', 'Spel']];
 const GROUP_LABEL = { joker: 'Joker', gokkast: 'Gokkast', both: 'Allebei' };
 
 export function openRulebook(ctx, startTab = 'spelers') {
   const { state } = ctx;
+  const slot = slotName(state.theme);
+  const TABS = [['spelers', 'Spelers'], ['gokkast', slot], ['jokers', 'Jokers'], ['geluid', 'Geluid'], ['zandloper', 'Zandloper'], ['reset', 'Spel']];
   let tab = startTab;
   const book = document.createElement('div');
   book.className = 'rb-book paper';
@@ -43,8 +44,8 @@ export function openRulebook(ctx, startTab = 'spelers') {
   // ---------- Gokkast ----------
   function pageActions() {
     page.innerHTML = `
-      <h3>Acties op de Sint Slots</h3>
-      <p class="rb-hint">Wie · <b>doet wat</b> · met wie. De kleine regel eronder is optioneel. Met <b>1 · 2 · 3</b> kies je in welke rondes een actie op de Sint Slots kan vallen.</p>
+      <h3>Acties op de ${slot}</h3>
+      <p class="rb-hint">Wie · <b>doet wat</b> · met wie. De kleine regel eronder is optioneel. Met <b>1 · 2 · 3</b> kies je in welke rondes een actie op de ${slot} kan vallen.</p>
       <div class="rb-list">${state.actions.map((a, i) => `
         <div class="rb-row" data-i="${i}">
           <div class="rb-fields">
@@ -151,7 +152,7 @@ export function openRulebook(ctx, startTab = 'spelers') {
       <label class="switch rb-switch"><input type="checkbox" data-effects ${isEnabled() ? 'checked' : ''}> Geluid aan</label>
       <label class="rb-volume">Volume <input type="range" min="0" max="1" step="0.05" value="${getVolume()}" data-volume></label>
       <h3 class="rb-sub-h">Eigen geluidjes</h3>
-      <p class="rb-hint">Speel je eigen geluidsfragmenten af bij de Sint Slots en de jokers. Kies een map: zitten er mapjes <b>joker</b> en <b>gokkast</b> in, dan worden die apart gebruikt. Losse bestanden klinken bij allebei. (mp3, wav, m4a, aac of ogg)</p>
+      <p class="rb-hint">Speel je eigen geluidsfragmenten af bij de ${slot} en de jokers. Kies een map: zitten er mapjes <b>joker</b> en <b>gokkast</b> in, dan worden die apart gebruikt. Losse bestanden klinken bij allebei. (mp3, wav, m4a, aac of ogg)</p>
       <div class="rb-btns">${clipPickerButtonsHTML()}</div>
       <p class="rb-msg" data-msg role="status"></p>
       <div class="rb-clips" data-clips></div>
@@ -221,7 +222,7 @@ export function openRulebook(ctx, startTab = 'spelers') {
         <li>🎵 Je eigen geluidjes worden van dit apparaat verwijderd</li>
         <li>🃏 De jokerstapel wordt opnieuw geschud</li>
         <li>1️⃣ Terug naar ronde 1, de zandloper gaat terug</li>
-        <li>📖 Eigen jokers en Sint Slots-acties worden weer de standaard</li>
+        <li>📖 Eigen jokers en ${slot}-acties worden weer de standaard</li>
       </ul>
       <p class="rb-hint small">Je geluidsinstelling (aan/uit en volume) blijft bewaard.</p>
       <button class="btn rb-danger" data-reset-all>↺ Alles wissen en opnieuw beginnen</button>`;

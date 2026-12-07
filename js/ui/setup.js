@@ -1,4 +1,4 @@
-import { PAWN_COLORS, LIMITS, THEMES } from '../data/defaults.js';
+import { PAWN_COLORS, LIMITS, THEMES, slotName } from '../data/defaults.js';
 import { THEME_ICONS } from './icons.js';
 import { clipPickerButtonsHTML, wireClipPicker, clipResultText } from './clip-picker.js';
 import { showBanner as notify } from './banner.js';
@@ -46,17 +46,12 @@ export function mountSetup(root, ctx) {
       <p class="s-sub serif-i">Tik op een pion om een andere kleur te kiezen.</p>
       <div class="s-banner card-panel" data-banner hidden></div>
       <div class="tray" data-tray></div>
-      <h2 class="s-step"><span>3</span> Muziek bij de joker en Sint Slots <small>(optioneel)</small></h2>
+      <h2 class="s-step"><span>3</span> Muziek bij de joker en <em class="s-slot-name" data-slot-name>Sint Slots</em> <small>(optioneel)</small></h2>
       <div class="s-music card-panel">
-        <p>Kies een map met muziek van je computer. Bij elke joker en Sint Slots speelt een willekeurig nummer.
-          Zitten er mapjes <b>joker</b> en <b>gokkast</b> in, dan worden die apart gebruikt.</p>
+        <p>Kies een map met muziek van je computer. Wanneer het spannend wordt, duikt jouw muziek vanzelf op 😏</p>
         <div class="s-music-btns">${clipPickerButtonsHTML()}</div>
         <p class="s-music-status" data-music-status role="status"></p>
         <p class="s-music-note serif-i">De muziek blijft alleen op dit apparaat. Later aanpassen kan in het spelregelboekje.</p>
-      </div>
-      <div class="s-options">
-        <label class="switch"><input type="checkbox" data-timer-on> Zandloper per ronde</label>
-        <label class="s-minutes" data-minutes-wrap><input type="number" min="1" max="120" step="1" data-minutes inputmode="numeric"> minuten</label>
       </div>
       <p class="s-error" role="alert" data-error></p>
       <button class="btn btn-lg" data-start>${midGame ? 'Verder spelen' : 'Begin met spelen'}</button>
@@ -66,15 +61,6 @@ export function mountSetup(root, ctx) {
   const tray = root.querySelector('[data-tray]');
   const banner = root.querySelector('[data-banner]');
   const errEl = root.querySelector('[data-error]');
-  const timerOn = root.querySelector('[data-timer-on]');
-  const minutes = root.querySelector('[data-minutes]');
-  const minutesWrap = root.querySelector('[data-minutes-wrap]');
-
-  timerOn.checked = state.timer.enabled;
-  minutes.value = state.timer.minutes;
-  const syncMinutes = () => { minutesWrap.classList.toggle('off', !timerOn.checked); minutes.disabled = !timerOn.checked; };
-  syncMinutes();
-  timerOn.addEventListener('change', syncMinutes);
 
   function renderBanner() {
     banner.hidden = !showBanner;
@@ -172,15 +158,9 @@ export function mountSetup(root, ctx) {
     }
     const players = recomputeMarks(filled.map(r => ({ id: r.id, name: r.name.trim(), color: r.color, mark: false })));
     state.players = players;
-    state.timer.enabled = timerOn.checked;
-    // alleen aanpassen als het minutenveld echt veranderd is (anders blijft een eigen tijd als 3:45 staan)
-    const m = Math.round(Number(minutes.value));
-    if (Number.isFinite(m) && m !== state.timer.minutes) {
-      state.timer.minutes = Math.min(120, Math.max(1, m));
-      state.timer.seconds = 0;
-    }
     if (!midGame) {
       state.round = 1;
+      state.timer.enabled = false; // in ronde 1 en 2 is de zandloper afgeraden; aanzetten kan in het spel
       ctx.hourglassCountdown?.pause();
       ctx.hourglassCountdown = null; // nieuw spel: verse zandloper
     }
@@ -207,6 +187,7 @@ export function mountSetup(root, ctx) {
   // ---------- thema ----------
   const themeRow = root.querySelector('[data-themes]');
   function renderThemes() {
+    root.querySelectorAll('[data-slot-name]').forEach(el => { el.textContent = slotName(state.theme); });
     themeRow.innerHTML = THEMES.map(t => {
       const on = state.theme === t.id;
       return `<button class="theme-card ${on ? 'on' : ''} ${t.available ? '' : 'soon'}" data-theme="${t.id}" aria-pressed="${on}" ${t.available ? '' : 'aria-disabled="true"'}>
@@ -218,7 +199,7 @@ export function mountSetup(root, ctx) {
     const btn = e.target.closest('[data-theme]'); if (!btn) return;
     const t = THEMES.find(x => x.id === btn.dataset.theme);
     if (!t.available) { notify(`🎁 Het thema ${t.name} komt binnenkort!`); return; }
-    state.theme = t.id; ctx.save(); renderThemes();
+    state.theme = t.id; state.themeChosen = true; ctx.save(); renderThemes();
   });
   renderThemes();
 

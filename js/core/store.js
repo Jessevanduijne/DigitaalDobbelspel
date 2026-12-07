@@ -1,12 +1,12 @@
 // Laden, aanvullen en bewaren van de spelstate in localStorage.
-import { THEMES, DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LEGACY_SLOT_JOKER_TEXTS, LEGACY_DEFAULT_JOKERS_V1, LEGACY_DEFAULT_JOKERS_V2, LEGACY_DEFAULT_ACTIONS_V1, LEGACY_DEFAULT_ACTIONS_V2, LEGACY_DEFAULT_ACTIONS_V3 } from '../data/defaults.js';
+import { THEMES, defaultThemeFor, DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LEGACY_SLOT_JOKER_TEXTS, LEGACY_DEFAULT_JOKERS_V1, LEGACY_DEFAULT_JOKERS_V2, LEGACY_DEFAULT_JOKERS_V3, LEGACY_DEFAULT_ACTIONS_V1, LEGACY_DEFAULT_ACTIONS_V2, LEGACY_DEFAULT_ACTIONS_V3 } from '../data/defaults.js';
 
 const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 
 export const STORAGE_KEY = 'dds_state_v1';
 const SCREENS = ['landing', 'setup', 'game'];
 
-export function defaultState() {
+export function defaultState(today = new Date()) {
   return {
     version: 1,
     players: [],
@@ -17,7 +17,8 @@ export function defaultState() {
     sound: { effects: true, volume: 0.8 },
     timer: { enabled: false, minutes: 20, seconds: 0, hidden: false },
     screen: 'landing',
-    theme: 'sint',
+    theme: defaultThemeFor(today),
+    themeChosen: false, // true zodra iemand zelf een thema kiest; anders volgt het thema de datum
   };
 }
 
@@ -25,9 +26,10 @@ export function defaultState() {
 export function resetState(state) {
   const fresh = defaultState();
   const sound = { ...state.sound };
-  const theme = state.theme || fresh.theme;
+  const themeChosen = !!state.themeChosen;
+  const theme = themeChosen && state.theme ? state.theme : fresh.theme;
   for (const k of Object.keys(state)) delete state[k];
-  Object.assign(state, fresh, { sound, theme, screen: 'setup' });
+  Object.assign(state, fresh, { sound, theme, themeChosen, screen: 'setup' });
   return state;
 }
 
@@ -72,12 +74,12 @@ function cleanActions(v) {
 function cleanJokers(v) {
   if (!Array.isArray(v)) return null;
   const out = v.filter(isNonEmptyStr).map(j => LEGACY_SLOT_JOKER_TEXTS.includes(j) ? SLOT_JOKER_TEXT : j);
-  if (sameSet(out, LEGACY_DEFAULT_JOKERS_V1) || sameSet(out, LEGACY_DEFAULT_JOKERS_V2)) return DEFAULT_JOKERS.slice(); // nooit aangepast: nieuwe standaard
+  if ([LEGACY_DEFAULT_JOKERS_V1, LEGACY_DEFAULT_JOKERS_V2, LEGACY_DEFAULT_JOKERS_V3].some(v => sameSet(out, v))) return DEFAULT_JOKERS.slice(); // nooit aangepast: nieuwe standaard
   return out.length ? out : null;
 }
 
-function merge(raw) {
-  const d = defaultState();
+function merge(raw, today) {
+  const d = defaultState(today);
   if (!isObj(raw)) return d;
   const players = cleanPlayers(raw.players);
   if (players) d.players = players;
@@ -99,17 +101,20 @@ function merge(raw) {
     if (d.timer.minutes === 0 && d.timer.seconds === 0) d.timer.minutes = 20;
   }
   if (SCREENS.includes(raw.screen)) d.screen = raw.screen;
-  if (THEMES.some(t => t.id === raw.theme && t.available)) d.theme = raw.theme;
+  // een zelf gekozen thema, of het thema van een spel dat nog bezig is, blijft staan
+  const validTheme = THEMES.some(t => t.id === raw.theme && t.available);
+  if (validTheme && raw.themeChosen === true) { d.theme = raw.theme; d.themeChosen = true; }
+  else if (validTheme && d.screen === 'game') d.theme = raw.theme;
   return d;
 }
 
-export function loadState(storage = safeLocalStorage()) {
-  if (!storage) return defaultState();
+export function loadState(storage = safeLocalStorage(), today = new Date()) {
+  if (!storage) return defaultState(today);
   try {
     const txt = storage.getItem(STORAGE_KEY);
-    if (!txt) return defaultState();
-    return merge(JSON.parse(txt));
-  } catch { return defaultState(); }
+    if (!txt) return defaultState(today);
+    return merge(JSON.parse(txt), today);
+  } catch { return defaultState(today); }
 }
 
 export function saveState(state, storage = safeLocalStorage()) {

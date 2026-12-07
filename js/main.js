@@ -1,6 +1,6 @@
 // Opstarten en schermen wisselen.
 import { loadState, saveState, resetState } from './core/store.js';
-import { LIMITS } from './data/defaults.js';
+import { LIMITS, themeMusic } from './data/defaults.js';
 import { setEnabled, setVolume } from './core/sound.js';
 import { mountLanding } from './ui/landing.js';
 import { mountSetup } from './ui/setup.js';
@@ -34,7 +34,7 @@ ctx.resetAll = async () => {
   showScreen('setup');
 };
 ctx.clipStore = createClipStore();
-ctx.clips = createClipPlayer(ctx.clipStore);
+ctx.clips = createClipPlayer(ctx.clipStore, { getDefaults: () => themeMusic(state.theme) });
 ctx.clips.refresh().catch(() => {});
 
 const mounts = {

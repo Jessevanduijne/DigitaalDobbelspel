@@ -1,5 +1,5 @@
 import { test, assert, assertEqual } from './harness.js';
-import { ROUNDS, DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LIMITS, PAWN_COLORS, EXCLAMATIONS, THEMES, INFO_JOKER } from '../js/data/defaults.js';
+import { ROUNDS, DEFAULT_ACTIONS, DEFAULT_JOKERS, SLOT_JOKER_TEXT, LIMITS, PAWN_COLORS, EXCLAMATIONS, THEMES, INFO_JOKER, slotName, themeText, themeMusic, defaultThemeFor } from '../js/data/defaults.js';
 
 test('drie rondes met elk zes regels', () => {
   assertEqual(ROUNDS.length, 3);
@@ -11,7 +11,7 @@ test('regel 1 is joker en regel 6 gokkast in elke ronde', () => {
 test('ronde 1 regel 3 zonder drank', () => assertEqual(ROUNDS[0].rules[2], 'Helaas, niks'));
 test('10 acties, 20 jokers, één gokkastjoker', () => {
   assertEqual(DEFAULT_ACTIONS.length, 10);
-  assertEqual(DEFAULT_JOKERS.length, 20);
+  assertEqual(DEFAULT_JOKERS.length, 21);
   assertEqual(DEFAULT_JOKERS.filter(j => j === SLOT_JOKER_TEXT).length, 1);
 });
 test('limieten', () => assertEqual(LIMITS, { minPlayers: 3, maxPlayers: 20 }));
@@ -53,10 +53,38 @@ test('Sint Slots: "steelt het favoriete cadeau van" alleen in ronde 3', () => {
 });
 
 // ---- thema's ----
-test('themas: Sinterklaas beschikbaar, Kerst en Algemeen binnenkort', () => {
+test('themas: Sinterklaas en Kerst beschikbaar, Algemeen binnenkort', () => {
   assertEqual(THEMES.map(t => t.id), ['sint', 'kerst', 'algemeen']);
-  assertEqual(THEMES.map(t => t.available), [true, false, false]);
+  assertEqual(THEMES.map(t => t.available), [true, true, false]);
   assertEqual(THEMES.map(t => t.name), ['Sinterklaas', 'Kerst', 'Algemeen']);
+});
+test('gokkastnaam per thema: Sint Slots, Santa Slots bij kerst', () => {
+  assertEqual(slotName('sint'), 'Sint Slots');
+  assertEqual(slotName('kerst'), 'Santa Slots');
+  assertEqual(slotName('onbekend'), 'Sint Slots');
+  assertEqual(themeText(SLOT_JOKER_TEXT, 'kerst'), 'Santa Slots!');
+  assertEqual(themeText(ROUNDS[0].rules[5], 'sint'), 'Sint Slots');
+});
+test('standaardmuziek: kerst heeft Het groene vilt, Sint heeft niets', () => {
+  assertEqual(themeMusic('kerst').map(m => m.url), ['assets/audio/het-groene-vilt.mp3']);
+  assertEqual(themeMusic('kerst')[0].id, 'assets/audio/het-groene-vilt.mp3');
+  assertEqual(themeMusic('sint'), []);
+});
+test('standaardthema per datum: Sint 1 nov t/m 5 dec, Kerst 6 dec t/m 1 jan, anders Algemeen (nog niet klaar, dus Sint)', () => {
+  const on = (y, m, d) => defaultThemeFor(new Date(y, m - 1, d));
+  assertEqual(on(2026, 10, 31), 'sint'); // Algemeen is nog niet beschikbaar
+  assertEqual(on(2026, 11, 1), 'sint');
+  assertEqual(on(2026, 12, 5), 'sint');
+  assertEqual(on(2026, 12, 6), 'kerst');
+  assertEqual(on(2026, 12, 31), 'kerst');
+  assertEqual(on(2027, 1, 1), 'kerst');
+  assertEqual(on(2027, 1, 2), 'sint');
+  assertEqual(on(2027, 7, 15), 'sint');
+});
+test('ronde 3: de 4 draait het spel niet meer om, dat doet nu een joker', () => {
+  assertEqual(ROUNDS[2].rules[3], 'Wijs twee spelers aan die een cadeau met elkaar ruilen');
+  assert(!ROUNDS.some(r => r.rules.some(t => /draait om/i.test(t))), 'omdraaien staat nog op de spelregelkaart');
+  assert(DEFAULT_JOKERS.includes('Omgekeerd! Vanaf nu gaat de beurt de andere kant op.'), 'omgekeerd-joker ontbreekt');
 });
 // ---- infobordje joker ----
 test('infobordje joker: één korte regel over steel-jokers, geen dubbele stapel-regel', () => {

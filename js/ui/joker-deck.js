@@ -1,6 +1,6 @@
 // De stapel jokerkaarten: schudden, één kaart trekken en omdraaien.
 import { createDeck } from '../core/deck.js';
-import { INFO_JOKER } from '../data/defaults.js';
+import { INFO_JOKER, slotName, themeText } from '../data/defaults.js';
 import { sfx, unlock } from '../core/sound.js';
 import { celebrate } from './fx.js';
 import { openStage } from './stage.js';
@@ -27,7 +27,7 @@ export function mountJokerDeck(slotEl, ctx, { animScale = 1, onOverlay = () => {
 
   slotEl.innerHTML = `
     <button class="pic-btn" data-draw aria-label="Joker: trek een jokerkaart">
-      <span class="pic-frame"><img src="assets/img/joker.jpg" alt="" width="778" height="900" draggable="false"></span>
+      <span class="pic-frame"><img src="assets/img/${state.theme === 'kerst' ? 'kerst-joker' : 'joker'}.jpg" alt="" width="778" height="900" draggable="false"></span>
       <span class="pic-cap">${dieSvg(1, { label: false, pip: '#b8302a' })}<span>Gooi je een 1?</span></span>
     </button>`;
 
@@ -92,7 +92,7 @@ export function mountJokerDeck(slotEl, ctx, { animScale = 1, onOverlay = () => {
 
       const c = deck.draw();
       const textEl = sc.querySelector('.jk-front .jk-text');
-      textEl.textContent = c.text;
+      textEl.textContent = c.kind === 'slot' ? themeText(c.text, state.theme) : c.text;
       card.classList.add('out', 'tease');
       await sleep(t(HOLD_MS));
       if (scene !== sc) return null;
@@ -103,7 +103,7 @@ export function mountJokerDeck(slotEl, ctx, { animScale = 1, onOverlay = () => {
       await sleep(t(FLIP_MS + 40));
       if (scene !== sc) return null;
 
-      if (animScale >= 1) { celebrate({ count: 40 }); sfx.win(); }
+      if (animScale >= 1) { celebrate({ count: 40, theme: state.theme }); sfx.win(); }
       renderActions(actions, c);
       return c;
     } finally {
@@ -116,7 +116,7 @@ export function mountJokerDeck(slotEl, ctx, { animScale = 1, onOverlay = () => {
   function renderActions(actions, c) {
     const btns = [];
     if (c.kind === 'named') btns.push('<button class="btn btn-gold" data-again>Ben jij het zelf? Trek opnieuw</button>');
-    if (c.kind === 'slot') btns.push(`<button class="btn" data-toslot>${dieSvg(6, { label: false, cls: 'die btn-die', pip: '#b8302a' })} Naar de Sint Slots!</button>`);
+    if (c.kind === 'slot') btns.push(`<button class="btn" data-toslot>${dieSvg(6, { label: false, cls: 'die btn-die', pip: '#b8302a' })} Naar de ${slotName(state.theme)}!</button>`);
     btns.push('<button class="btn btn-ghost" data-done>Klaar</button>');
     actions.innerHTML = btns.join('');
     actions.querySelector('[data-again]')?.addEventListener('click', () => draw());

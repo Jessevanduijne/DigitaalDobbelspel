@@ -1,6 +1,10 @@
 import { test, assert, assertEqual } from './harness.js';
 import { defaultState, loadState, saveState, STORAGE_KEY } from '../js/core/store.js';
-import { DEFAULT_JOKERS, DEFAULT_ACTIONS, LEGACY_DEFAULT_JOKERS_V1 } from '../js/data/defaults.js';
+import { DEFAULT_JOKERS, DEFAULT_ACTIONS, LEGACY_DEFAULT_JOKERS_V1, LEGACY_DEFAULT_JOKERS_V3 } from '../js/data/defaults.js';
+test('store: de 20 standaardjokers van vóór de omgekeerd-joker worden de nieuwe standaard', () => {
+  const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, jokers: LEGACY_DEFAULT_JOKERS_V3 }) }));
+  assertEqual(st.jokers, DEFAULT_JOKERS);
+});
 
 function fake(init = {}) {
   const data = { ...init };
@@ -103,7 +107,7 @@ test('store: standaardacties van vóór de rondes (8 stuks, "twee cadeaus") word
 test('store: standaardjokers van 5 december (17) en standaardacties met rondes (9) worden de nieuwe standaard', () => {
   const j17 = ['Steel een cadeau. Dat cadeau is beschermd tot de volgende joker.', 'Je krijgt het cadeau waarvan iedereen samen vindt dat het het best bij je past.',
     'Je krijgt het grootste cadeau (van de stapel of van iemand anders).', 'Je krijgt het kleinste cadeau (van de stapel of van iemand anders).',
-    ...DEFAULT_JOKERS.filter(j => !j.startsWith('Steel het ') && j !== 'Steel een cadeau. Dat cadeau is beschermd tot de volgende joker.' && j !== 'Je krijgt het cadeau waarvan iedereen samen vindt dat het het best bij je past.')];
+    ...LEGACY_DEFAULT_JOKERS_V3.filter(j => !j.startsWith('Steel het ') && j !== 'Steel een cadeau. Dat cadeau is beschermd tot de volgende joker.' && j !== 'Je krijgt het cadeau waarvan iedereen samen vindt dat het het best bij je past.')];
   assertEqual(j17.length, 17);
   const a9 = DEFAULT_ACTIONS.filter(a => a.face !== 'steelt het favoriete cadeau van');
   const st = loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, jokers: j17, actions: a9 }) }));
@@ -111,14 +115,35 @@ test('store: standaardjokers van 5 december (17) en standaardacties met rondes (
   assertEqual(st.actions, DEFAULT_ACTIONS);
 });
 
-test('store: thema standaard sint, onbekend of nog niet beschikbaar thema wordt sint', () => {
-  assertEqual(defaultState().theme, 'sint');
-  assertEqual(loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, theme: 'piraten' }) })).theme, 'sint');
-  assertEqual(loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, theme: 'kerst' }) })).theme, 'sint');
-  assertEqual(loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, theme: 'sint' }) })).theme, 'sint');
+const NOV = new Date(2026, 10, 20), DEC10 = new Date(2026, 11, 10), MAR = new Date(2027, 2, 3);
+const saved = obj => fake({ dds_state_v1: JSON.stringify({ version: 1, ...obj }) });
+
+test('store: zonder eigen keuze volgt het thema de datum', () => {
+  assertEqual(defaultState(NOV).theme, 'sint');
+  assertEqual(defaultState(DEC10).theme, 'kerst');
+  assertEqual(defaultState(NOV).themeChosen, false);
+  // eerder bewaard zonder eigen keuze: bij een nieuw bezoek telt de datum
+  assertEqual(loadState(saved({ theme: 'sint' }), DEC10).theme, 'kerst');
+  assertEqual(loadState(saved({ theme: 'kerst' }), NOV).theme, 'sint');
 });
-test('resetState: thema blijft staan', () => {
-  const st = { ...defaultState(), theme: 'sint' }; resetState(st); assertEqual(st.theme, 'sint');
+test('store: een zelf gekozen thema blijft staan, ook na de datumgrens', () => {
+  const st = loadState(saved({ theme: 'sint', themeChosen: true }), DEC10);
+  assertEqual(st.theme, 'sint');
+  assertEqual(st.themeChosen, true);
+  assertEqual(loadState(saved({ theme: 'kerst', themeChosen: true }), NOV).theme, 'kerst');
+});
+test('store: een spel dat nog bezig is houdt zijn thema (pakjesavond na middernacht)', () => {
+  assertEqual(loadState(saved({ theme: 'sint', screen: 'game' }), DEC10).theme, 'sint');
+});
+test('store: onbekend of nog niet beschikbaar thema wordt het datumthema', () => {
+  assertEqual(loadState(saved({ theme: 'piraten', themeChosen: true }), DEC10).theme, 'kerst');
+  assertEqual(loadState(saved({ theme: 'algemeen', themeChosen: true }), NOV).theme, 'sint');
+});
+test('resetState: zelf gekozen thema blijft staan, anders het datumthema', () => {
+  const chosen = { ...defaultState(NOV), theme: 'kerst', themeChosen: true }; resetState(chosen);
+  assertEqual(chosen.theme, 'kerst'); assertEqual(chosen.themeChosen, true);
+  const auto = { ...defaultState(NOV), theme: 'algemeen-oud', themeChosen: false }; resetState(auto);
+  assertEqual(auto.theme, defaultState().theme); assertEqual(auto.themeChosen, false);
 });
 test('store: zandloper-seconden worden bewaard (0-59), anders 0', () => {
   assertEqual(loadState(fake({ dds_state_v1: JSON.stringify({ version: 1, timer: { enabled: true, minutes: 7, seconds: 30 } }) })).timer.seconds, 30);
