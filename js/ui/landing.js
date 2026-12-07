@@ -2,6 +2,8 @@ import { LIMITS } from '../data/defaults.js';
 import { unlock } from '../core/sound.js';
 import { dieSvg } from './dice.js';
 import { logoLidHTML, logoMarkHTML } from './logo.js';
+import { pawnSvg } from './pawn.js';
+import { FESTIVE_ICONS } from './icons.js';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -10,17 +12,19 @@ export function mountLanding(root, ctx) {
   <div class="landing">
     <header class="l-top">
       ${logoMarkHTML()}
-      <nav aria-label="Pagina"><a href="#twist">De twist</a><a href="#nodig">Wat heb je nodig?</a></nav>
+      <nav aria-label="Pagina"><a href="#twist">De twist</a><a href="#eigen">Maak het je eigen</a><a href="#nodig">Wat heb je nodig?</a></nav>
     </header>
 
     <section class="l-hero" id="hero">
-      <span class="deco pn" style="left:8%;top:62%"></span><span class="deco pn" style="left:11%;top:67%"></span>
-      <span class="deco pn" style="right:9%;top:22%"></span>
-      <span class="deco" style="right:7%;top:58%;width:64px;height:64px;transform:rotate(16deg)">${dieSvg(6, { label: false })}</span>
-      <span class="deco" style="left:6%;top:18%;width:48px;height:48px;transform:rotate(-14deg)">${dieSvg(1, { pip: '#b8302a', label: false })}</span>
+      <span class="deco fig" style="left:5%;top:8%;--tilt:-8deg">${FESTIVE_ICONS.sint}</span>
+      <span class="deco" style="left:12%;top:40%;width:48px;height:48px;transform:rotate(-14deg)">${dieSvg(1, { pip: '#b8302a', label: false })}</span>
+      <span class="deco fig" style="left:4%;top:56%;--tilt:6deg;--d:-1.4s">${FESTIVE_ICONS.piet}</span>
+      <span class="deco fig" style="right:5%;top:6%;--tilt:8deg;--d:-.7s">${FESTIVE_ICONS.kerstman}</span>
+      <span class="deco fig" style="right:11%;top:38%;--tilt:-6deg;--d:-2.1s">${FESTIVE_ICONS.ballonnen}</span>
+      <span class="deco" style="right:6%;top:64%;width:64px;height:64px;transform:rotate(16deg)">${dieSvg(6, { label: false })}</span>
       <div class="box-wrap">${logoLidHTML()}</div>
       <h1 class="tagline">Het dobbelspel dat iedereen kent, met een twist</h1>
-      <p class="lead">Een echte dobbelsteen, een stapel cadeautjes en de hele familie aan tafel. Precies zoals altijd. Alleen speelt de spellendoos deze keer mee, en die heeft een paar verrassingen in petto.</p>
+      <p class="lead">Een echte dobbelsteen, een stapel cadeautjes en de hele familie aan tafel. Precies zoals altijd. Alleen zitten er deze keer interactieve elementen in de doos, en die houden iedereen scherp.</p>
       <div class="cta-row">
         ${ctx.state.players.length >= LIMITS.minPlayers ? '<button class="btn btn-lg btn-gold" data-continue>▶ Verder spelen</button>' : ''}
         <button class="btn btn-lg" data-open>${ctx.state.players.length >= LIMITS.minPlayers ? 'Nieuw spel' : 'Open de doos'}</button>
@@ -39,18 +43,33 @@ export function mountLanding(root, ctx) {
     </section>
 
     <section class="l-section" id="twist">
-      <h2>HET SPEL DAT JE KENT</h2>
-      <p class="sub">…maar dan net even anders</p>
+      <h2>HET SPEL DAT JE KENT…</h2>
+      <p class="sub">…en waarvan je na een paar rondjes al weet hoe het gaat</p>
+      <div class="story card-panel">
+        <div class="ones" aria-hidden="true">${[1, 2, 3, 4, 5].map(() => dieSvg(1, { pip: '#b8302a', label: false })).join('')}</div>
+        <p>Iedereen kent het: je gooit een 1, dus je steelt een cadeau. Nog een 1? Weer stelen. Vijf keer een 1 achter elkaar is vijf keer precies hetzelfde. Een dobbelsteen heeft maar zes kanten, dus na een paar rondjes weet de hele tafel wat er komt. En wie niet aan de beurt is, pakt de telefoon er maar bij.</p>
+        <p class="story-turn"><b>Met deze versie gaat dat anders.</b> In de digitale spellendoos zitten interactieve elementen die van een worp een verrassing maken. En omdat andere spelers bij jouw acties betrokken worden, blijft iedereen aandachtig bij het spel. Ook als het niet hun beurt is.</p>
+      </div>
       <div class="steps">
         <div class="step-card card-panel">
-          <div class="ill">${dieSvg(5, { label: false })}<span style="font-size:42px" aria-hidden="true">🎁</span></div>
-          <h3>ZOALS ALTIJD</h3><p>Om de beurt gooien met een echte dobbelsteen. Cadeautjes pakken, ruilen en stelen. Iedereen kent het.</p></div>
+          <div class="ill">${dieSvg(1, { pip: '#b8302a', label: false })}<span class="q" aria-hidden="true">?</span></div>
+          <h3>NOOIT HETZELFDE</h3><p>Dezelfde worp kan elke keer iets anders opleveren. Niemand weet wat er komt, ook jij niet.</p></div>
         <div class="step-card card-panel">
-          <div class="ill">${dieSvg(1, { pip: '#b8302a', label: false })}<span style="font-size:42px" aria-hidden="true">🃏</span></div>
-          <h3>DE JOKERSTAPEL</h3><p>Een 1 gegooid? Trek een jokerkaart. Wat erop staat, weet niemand van tevoren.</p></div>
+          <div class="ill">${pawnSvg('#d23a32', false, 'lg')}${pawnSvg('#2f5fa7', false, 'lg')}${pawnSvg('#e7b94a', false, 'lg')}</div>
+          <h3>IEDEREEN DOET MEE</h3><p>Jouw beurt is ook een beetje hun beurt. Zo zit er niemand meer te wachten.</p></div>
+      </div>
+    </section>
+
+    <section class="l-section" id="eigen">
+      <h2>MAAK HET JE EIGEN</h2>
+      <p class="sub">Alles staat klaar, maar alles mag anders</p>
+      <div class="steps">
         <div class="step-card card-panel">
-          <div class="ill">${dieSvg(6, { pip: '#b8302a', label: false })}<span style="font-size:42px" aria-hidden="true">🎰</span></div>
-          <h3>DE GOKKAST</h3><p>Een 6 gegooid? Trek aan de hendel. De gokkast bepaalt wie, wat en met wie.</p></div>
+          <div class="ill"><span class="emo" aria-hidden="true">🎵</span></div>
+          <h3>JOUW MUZIEK</h3><p>Kies je favoriete nummers. Op het juiste moment duiken ze vanzelf op in het spel.</p></div>
+        <div class="step-card card-panel">
+          <div class="ill"><span class="emo" aria-hidden="true">📖</span></div>
+          <h3>JOUW REGELS</h3><p>De aanbevolen regels staan al klaar, dus jullie kunnen meteen beginnen. Liever iets anders? Voeg je eigen regels toe.</p></div>
       </div>
     </section>
 
