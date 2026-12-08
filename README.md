@@ -1,11 +1,13 @@
 # digitaaldobbelspel.nl
 
-Het Sinterklaas-dobbelspel voor de hele familie. De spelers gooien zelf met een echte dobbelsteen. De website is de digitale spellendoos met:
+Het bekende cadeau-dobbelspel voor de hele familie, met een twist. De spelers gooien zelf met een echte dobbelsteen. De website is de digitale spellendoos met:
 - de spelregelkaart per ronde;
-- een blikken gokkast (bij een 6);
-- een stapel jokerkaarten (bij een 1);
-- een zandloper;
-- eigen geluidsfragmenten.
+- een blikken gokkast bij een 6 (Sint Slots of Santa Slots);
+- een stapel jokerkaarten bij een 1;
+- een zandloper (optioneel, met eigen tijd);
+- eigen muziek bij de joker en de gokkast.
+
+Er zijn twee thema's: **Sinterklaas** en **Kerst** (eigen knoppen, gokkastversiering, feestregen en het kerstnummer "Het groene vilt"). Het thema volgt de datum (Sinterklaas van 1 november t/m 5 december, Kerst van 6 december t/m 1 januari), tenzij je er zelf een kiest bij het klaarzetten. Thema's staan in `THEMES` in `js/data/defaults.js`.
 
 De site is volledig statisch: HTML, CSS en JavaScript-modules, zonder bouwstap en zonder server-code.
 
@@ -32,9 +34,7 @@ ffmpeg -ss 2.5 -i assets/video/promo.mp4 -frames:v 1 -q:v 4 assets/img/video-pos
 
 ## Online zetten
 
-Upload de hele map, zonder `tests/`, `spikes/`, `docs/`, `tools/` en `.superpowers/`, naar een statische host. Bijvoorbeeld:
-- **Netlify** of **Cloudflare Pages**: sleep de map in het dashboard (of koppel een Git-repository) en voeg daarna bij "Domains" `digitaaldobbelspel.nl` toe. Zet bij je domeinregistrar de DNS-records die de host noemt.
-- **GitHub Pages** kan ook. Zet dan een bestand `CNAME` met de domeinnaam in de hoofdmap.
+De site staat op **GitHub Pages**, gekoppeld aan `digitaaldobbelspel.nl` via het bestand `CNAME`. Een push naar `main` zet de nieuwe versie online.
 
 ## Structuur
 
@@ -46,10 +46,14 @@ Upload de hele map, zonder `tests/`, `spikes/`, `docs/`, `tools/` en `.superpowe
 | `js/core/` | Logica zonder interface: opslag, jokerstapel, gokkastuitslag, timer, geluid, geluidsfragmenten |
 | `js/ui/` | Schermen en onderdelen (gokkast, jokers, zandloper, spelregelboekje) |
 | `assets/` | Logo, favicon, knopafbeeldingen per thema, poster, video en het kerstnummer (`audio/het-groene-vilt.mp3`, speelt bij kerst als er geen eigen muziek is gekozen) |
+| `tests/` | Testpagina in de browser (`tests/index.html`) |
+| `tools/serve.py` | Lokale webserver zonder cache |
+| `docs/` | Ontwerpen en plannen |
 
-Opslag: spelers en instellingen staan in `localStorage` (sleutel `dds_state_v1`), eigen geluidsfragmenten in IndexedDB (`dds_clips`). Alles blijft op het apparaat.
+Opslag: spelers, instellingen, thema en een lopend spel staan in `localStorage` (sleutel `dds_state_v1`), eigen muziek in IndexedDB (`dds_clips`). Alles blijft op het apparaat.
 
-## Fase 2 (na pakjesavond)
+## Later
+- Thema "Algemeen" (staat bij het klaarzetten als "Binnenkort")
 - Offline werken (service worker en manifest) en lettertypen zelf hosten
 - "Bewaar als bestand" en "Laad bestand" voor spelers, regels en jokers
 - Rondeteksten aanpassen in het spelregelboekje
