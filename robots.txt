@@ -3,3 +3,5 @@ Allow: /
 Disallow: /tests/
 Disallow: /spikes/
 Disallow: /docs/
+
+Sitemap: https://digitaaldobbelspel.nl/sitemap.xml

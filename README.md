@@ -36,6 +36,8 @@ ffmpeg -ss 2.5 -i assets/video/promo.mp4 -frames:v 1 -q:v 4 assets/img/video-pos
 
 De site staat op **GitHub Pages**, gekoppeld aan `digitaaldobbelspel.nl` via het bestand `CNAME`. Een push naar `main` zet de nieuwe versie online.
 
+Voor zoekmachines en deelvoorbeelden staan in `index.html` Open Graph-tags, een canonical-link en JSON-LD. Daarnaast staat er een korte vaste tekst die het script vervangt. `sitemap.xml` staat in `robots.txt`. Zet bij een grote inhoudelijke wijziging de `lastmod` in `sitemap.xml` op de nieuwe datum.
+
 ## Structuur
 
 | Map | Wat |
